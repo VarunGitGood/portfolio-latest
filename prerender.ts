@@ -10,7 +10,7 @@ import content from "./src/content.json" with { type: "json" };
  * visitors never see it (clipped, but left in the accessibility tree); no-JS
  * visitors get the whole portfolio as an ordinary scrollable page.
  *
- * Three markers in index.html are replaced: @meta, @hero, @static.
+ * Four markers in index.html are replaced: @meta, @hero, @static, @work.
  */
 
 type Dict = Record<string, unknown>;
@@ -99,6 +99,25 @@ function hero(): string {
   );
 }
 
+/** "Selected work", under the fold of the landing: the first three projects,
+ *  each as its one-line blurb linking to the repo. */
+function work(): string {
+  const items = c.projects.slice(0, 3).map((p) => {
+    const href = p.links.github ?? p.links.demo ?? Object.values(p.links)[0];
+    return (
+      `      <li><a href="${esc(href)}" rel="noopener">` +
+      `<span class="work-title">${esc(p.title)} <span aria-hidden="true">↗</span></span>` +
+      `<span class="work-line">${esc(p.blurb)}</span></a></li>`
+    );
+  });
+  return (
+    `<section class="work" id="work" aria-labelledby="work-h">\n` +
+    `      <h2 id="work-h">Selected work</h2>\n` +
+    `      <ul class="work-list">\n${items.join("\n")}\n      </ul>\n` +
+    `    </section>`
+  );
+}
+
 function statics(): string {
   const s: string[] = [];
   s.push(`<main id="static">`);
@@ -168,7 +187,8 @@ export function prerender() {
       return html
         .replace("<!--@meta-->", meta())
         .replace("<!--@hero-->", hero())
-        .replace("<!--@static-->", statics());
+        .replace("<!--@static-->", statics())
+        .replace("<!--@work-->", work());
     },
   };
 }

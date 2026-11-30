@@ -253,6 +253,18 @@ h1 {
 }
 .navlink:hover::before, .sq:hover::before, .contact-links a:hover::before { opacity: 1; transform: none; }
 
+/* ---- Selected work: a row under the landing's fold ---- */
+.work { position: relative; z-index: 6; padding: 0 var(--pad) 96px; }
+.work h2 { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; }
+.work-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1040px; margin-top: 20px; }
+.work-list a { display: block; height: 100%; padding-top: 16px; border-top: 1px solid #2a2d33; text-decoration: none; transition: border-color 0.35s ease-out; }
+.work-title { display: block; font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: -0.01em; color: var(--text); transition: color 0.35s ease-out; }
+.work-title span { color: var(--muted); font-weight: 400; }
+.work-line { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.work-list a:hover { border-color: var(--accent); }
+.work-list a:hover .work-title, .work-list a:hover .work-title span { color: var(--accent); }
+html:has(.frame.docked) .work, html.no-js .work { display: none; }
+
 /* suggestions: one muted line of links under the prompt; gone after the first question */
 .sugg { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0 0 -8px; }
 .frame.docked .sugg, .sugg.gone { display: none; }
@@ -408,6 +420,7 @@ html.no-js #static a { color: var(--accent-light); }
   /* nav moves to the top-left and scrolls sideways rather than wrap into the name */
   .dock { top: 14px; left: var(--pad); right: var(--pad); margin: 0 0 0 -8px; overflow-x: auto; scrollbar-width: none; }
   .frame.docked { padding-top: 52px; }
+  .work-list { grid-template-columns: 1fr; gap: 24px; }
   .frame.docked .hero .esc-hint { display: none; } /* no esc key on a phone */
   .msg-q { max-width: 92%; }
   .proj .pdetail p { padding-left: 0; } /* the 52px title indent is half a phone */
