@@ -1,4 +1,4 @@
-import { animate, stagger } from "animejs";
+import { animate } from "animejs";
 import { bus } from "../bus";
 import { ask, askRemaining, AskError, type Cite, type StepEvent } from "./ask";
 import { dockFrame, scrollToEnd } from "./stream";
@@ -133,23 +133,6 @@ export function initChat(): void {
   });
   measureCluster(); // the chip row's real height is what positions the tabs
   if (used() > 0) hideSugg();
-  // chips trickle in after the askbar lands - offset is measured from the boot
-  // timeline's start, not page load, since boot waits on the GL field
-  else if (!reduce) {
-    const chips = sugg.querySelectorAll<HTMLElement>(".sq");
-    chips.forEach((c) => (c.style.opacity = "0"));
-    bus.on("boot", () =>
-      animate(chips, {
-        opacity: { to: [0, 1], duration: 380, ease: "outQuad" },
-        // little dip down, then settle back up
-        translateY: [
-          { to: 8, duration: 260, ease: "outQuad" },
-          { to: 0, duration: 340, ease: "outQuad" },
-        ],
-        delay: stagger(70, { start: 3290 }),
-      }),
-    );
-  }
 
   function toast(msg: string) {
     const t = document.createElement("div");
