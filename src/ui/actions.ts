@@ -13,6 +13,9 @@ export function runAction(name: string, args: Record<string, string>): void {
     case "open_project":
       openSection("projects", args.id);
       break;
+    case "open_post":
+      openSection("blog", args.slug);
+      break;
     case "open_resume":
       window.open(content.resumeUrl, "_blank", "noopener");
       break;

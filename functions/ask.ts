@@ -22,6 +22,8 @@ interface Env {
   GITHUB_TOKEN?: string;
   /** KV namespace for rate limiting + the GitHub cache; skipped when unbound (local dev) */
   RATE?: KV;
+  /** Pages' own static assets - where the build put /blog/corpus.json */
+  ASSETS: { fetch(input: string | Request): Promise<Response> };
 }
 
 const PER_IP_DAILY = 5; // questions per visitor per day
@@ -36,18 +38,39 @@ const MAX_TOOL_ROUNDS = 2;
 // "read all of these" runs into the Worker subrequest limit mid-answer.
 const MAX_CALLS_PER_ROUND = 4;
 const MAX_BODY_BYTES = 4096; // a 500-char question in JSON never needs more
-const TREE_FILES = 200; // how much of the file tree the model gets to see
+const TREE_FILES = 200;
+const POST_CHARS = 8000; // per blog post in the DOCS
+const BLOG_CHARS = 24000; // all posts together - newest first, so the oldest get cut // how much of the file tree the model gets to see
 /** Vendored, generated and binary paths crowd out the files that answer a
  *  question about how something works. */
 const TREE_NOISE =
   /(^|\/)(node_modules|dist|build|vendor|target|\.venv|__pycache__|\.github)\/|\.(png|jpe?g|gif|svg|ico|webp|woff2?|ttf|pdf|lock|sum|min\.js|map|log|jsonl|csv)$|(^|\/)(package-lock\.json|yarn\.lock|poetry\.lock)$/i
 const GH_USER = content.contact.github.replace(/\/+$/, "").split("/").pop()!;
 
+/* ---------------------------------------------------------------- blog ---- */
+
+/** A published post, as the build wrote it to /blog/corpus.json. */
+type Post = { slug: string; title: string; date: string; description: string; tags: string[]; url: string; text: string };
+
+/** Read once per isolate: a deploy ships the corpus and a fresh isolate
+ *  together, so this can never serve posts from a different build. */
+let corpus: Promise<Post[]> | undefined;
+function loadCorpus(env: Env, request: Request): Promise<Post[]> {
+  return (corpus ??= env.ASSETS.fetch(new URL("/blog/corpus.json", request.url).toString())
+    .then((r) => (r.ok ? r.json() : []))
+    .then((d) => (Array.isArray(d) ? (d as Post[]) : []))
+    .catch((e) => {
+      console.error("blog corpus", String(e).slice(0, 200));
+      corpus = undefined; // retry on the next question rather than pin an empty blog
+      return [];
+    }));
+}
+
 /* ---------------------------------------------------------------- docs ---- */
 
 /** Serialize content.json into labeled docs - the model reads documentation,
  *  not a JSON blob. Section names here are what answers cite as sources. */
-const renderDocs = (): string => {
+const renderDocs = (posts: Post[]): string => {
   const lines: string[] = [];
   lines.push(`## Resume`);
   lines.push(`${content.name} - ${content.role}. ${content.credentials}. Focus: ${content.focus}.`);
@@ -98,6 +121,18 @@ const renderDocs = (): string => {
     lines.push(`\n## Personal`);
     lines.push(`Games he plays: ${games.join(", ")}`);
   }
+  if (posts.length) {
+    lines.push(`\n## Blog posts - his own long-form writing, newest first. Cite as "blog › <slug>".`);
+    let budget = BLOG_CHARS;
+    for (const p of posts) {
+      if (budget <= 0) break;
+      const text = p.text.length > POST_CHARS ? p.text.slice(0, POST_CHARS) + "\n…(truncated)" : p.text;
+      const body = text.slice(0, budget);
+      budget -= body.length;
+      lines.push(`### ${p.title} (slug: ${p.slug}) - ${p.date} - ${p.url}`);
+      lines.push(`Summary: ${p.description}${p.tags?.length ? ` · Tags: ${p.tags.join(", ")}` : ""}\n${body}`);
+    }
+  }
   lines.push(`\n## Contact`);
   lines.push(
     `email: ${content.contact.email} · github: ${content.contact.github} · ` +
@@ -106,7 +141,7 @@ const renderDocs = (): string => {
   return lines.join("\n");
 };
 
-const SYSTEM = () =>
+const SYSTEM = (posts: Post[]) =>
   `You are ${content.name}'s engineering assistant, embedded in his portfolio site. Answer ` +
   `visitor questions from the indexed portfolio DOCS below, plus whatever the tools return. ` +
   `Prefer design decisions, trade-offs, architecture, and implementation details over ` +
@@ -130,6 +165,9 @@ const SYSTEM = () =>
   `the file tree that investigate_project returned. Then quote the few lines that matter and ` +
   `name the file - a claim backed by a path a visitor can open is worth more than an adjective.\n` +
   `- Call github_activity only for "what is he working on lately"-style questions.\n` +
+  `- The DOCS may include his blog posts. Answer from them like any other section; when the ` +
+  `visitor wants to read one, call open_post with its slug and still say what it covers. A ` +
+  `number in a post keeps whatever qualifier the post gives it.\n` +
   `- TWO rounds of tools, maximum. Round 1 is for investigate_project (it hands you the file ` +
   `tree). Round 2 is for read_source on the paths that tree revealed. Never write prose in a ` +
   `turn where you are calling tools - save the words for the answer. Never mention tools, ` +
@@ -146,7 +184,7 @@ const SYSTEM = () =>
   `- Volunteer the limitations. A visitor doing due diligence trusts the answer that names ` +
   `what does not work yet.\n` +
   `- NEVER write code from memory. A fenced code block is only ever an exact copy-paste of ` +
-  `lines that appear in a tool result in this conversation - same identifiers, same imports, ` +
+  `lines that appear in a tool result in this conversation, or in a blog post in the DOCS - same identifiers, same imports, ` +
   `same spelling. Do not reconstruct, tidy, modernize, translate or "illustrate" code, and ` +
   `never label a block with a filename other than the one whose contents you were given. If ` +
   `the file was truncated, or you never opened it, describe the design in prose and say you ` +
@@ -193,7 +231,7 @@ const SYSTEM = () =>
   `actually read - never pad it with sections you did not use. Format it exactly like: ` +
   `sources: collapser › readme, collapser › trade-offs, resume\n` +
   `  What you read from a repo is cited as e.g. "repi › readme", "repi › file tree", ` +
-  `"repi › commits"; a file you opened is cited by its exact path as it appeared in the ` +
+  `"repi › commits"; a blog post as "blog › <slug>"; a file you opened is cited by its exact path as it appeared in the ` +
   `file tree; recent activity as "github › activity". The paths in these examples are ` +
   `illustrations of the FORMAT - never pass one to a tool as if it were a real file.\n\n` +
   `Who you are talking to: usually a recruiter, hiring manager, or engineer sizing ` +
@@ -208,7 +246,7 @@ const SYSTEM = () =>
   `DOCS cover them - lean into the humor there. Stay within the hard rules above; the jokes ` +
   `never loosen them.\n\n` +
   `DOCS:\n` +
-  renderDocs();
+  renderDocs(posts);
 
 /* --------------------------------------------------------------- tools ---- */
 
@@ -231,11 +269,13 @@ const fn = (name: string, description: string, properties: object = {}, required
   },
 });
 
-const TOOLS = [
+/** Built per request: open_post's enum is whatever the deployed corpus holds,
+ *  and a tool with an empty enum is invalid, so no posts means no tool. */
+const toolsFor = (posts: Post[]) => [
   fn(
     "open_section",
     "Open a section of the portfolio in the visitor's view. Use when they ask to see something.",
-    { section: { type: "string", enum: ["about", "projects", "skills", "experience", "contact"] } },
+    { section: { type: "string", enum: ["about", "projects", "skills", "experience", "blog", "contact"] } },
     ["section"],
   ),
   fn(
@@ -244,6 +284,16 @@ const TOOLS = [
     { id: { type: "string", enum: PROJECT_IDS } },
     ["id"],
   ),
+  ...(posts.length
+    ? [
+        fn(
+          "open_post",
+          "Open one of Varun's blog posts inline in the visitor's view.",
+          { slug: { type: "string", enum: posts.map((p) => p.slug) } },
+          ["slug"],
+        ),
+      ]
+    : []),
   fn("open_resume", "Open Varun's resume PDF in a new tab."),
   fn(
     "open_link",
@@ -269,7 +319,7 @@ const TOOLS = [
   fn("github_activity", "List Varun's recent public GitHub activity."),
 ];
 
-const CLIENT_TOOLS = new Set(["open_section", "open_project", "open_resume", "open_link"]);
+const CLIENT_TOOLS = new Set(["open_section", "open_project", "open_post", "open_resume", "open_link"]);
 
 /** Dropping the tools array does not tell the model it is out of rounds - it
  *  writes a lead-in ("here's the dispatch table:"), reaches for a file, and the
@@ -288,6 +338,8 @@ function traceFor(name: string, args: Record<string, string>): string {
       return `opening ${args.section}`;
     case "open_project":
       return `opening project ${args.id}`;
+    case "open_post":
+      return `opening post ${args.slug}`;
     case "open_resume":
       return "opening resume";
     case "open_link":
@@ -666,9 +718,11 @@ export const onRequestPost = async (ctx: {
   const model = ctx.env.MODEL || "mistralai/mistral-small-3.2-24b-instruct";
   // content.json is hand-edited; a malformed or missing field must surface as a
   // clean 500 the client can render, not an unhandled throw (Cloudflare 1101).
+  const posts = await loadCorpus(ctx.env, ctx.request);
+  const tools = toolsFor(posts);
   let system: string;
   try {
-    system = SYSTEM();
+    system = SYSTEM(posts);
   } catch (e) {
     console.error("renderDocs", String(e).slice(0, 300));
     return new Response("server not configured", { status: 500 });
@@ -679,7 +733,7 @@ export const onRequestPost = async (ctx: {
     { role: "user", content: `Visitor question:\n"""\n${question}\n"""` },
   ];
 
-  const call = (msgs: any[], tools: boolean) =>
+  const call = (msgs: any[], armed: boolean) =>
     fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
@@ -689,7 +743,7 @@ export const onRequestPost = async (ctx: {
         temperature: 0.3,
         max_tokens: 3600, // room to quote real source and still finish the thought
         messages: msgs,
-        ...(tools ? { tools: TOOLS, tool_choice: "auto" } : {}),
+        ...(armed ? { tools, tool_choice: "auto" } : {}),
       }),
     });
 
@@ -817,7 +871,8 @@ export const onRequestPost = async (ctx: {
         // A fenced block is a promise that these lines exist in the file. Check it:
         // fabricated code sitting under a real permalink is the one failure this
         // whole feature exists to prevent, so it is not left to the prompt alone.
-        const bad = fetched.length ? unverifiedBlocks(answer, fetched) : [];
+        // blog posts count as quotable source: code copied from one is verbatim too
+        const bad = fetched.length ? unverifiedBlocks(answer, [...fetched, ...posts.map((p) => p.text)]) : [];
         if (bad.length) {
           console.error("unverified code blocks", bad.join(","), answer.slice(0, 200));
           await send({ t: "unverified", blocks: bad });

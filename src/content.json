@@ -399,7 +399,7 @@
   "blogs": [],
   "blog": {
     "url": "/blog/",
-    "title": "Writing",
+    "title": "Blogs",
     "description": "Engineering notes on retrieval, agent orchestration and Go services."
   },
   "contact": {

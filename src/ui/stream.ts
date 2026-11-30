@@ -6,13 +6,14 @@ import { content, type Project } from "../data";
 // append here as entries; the frame "docks" (hero shrinks to a header, askbar
 // glides down) whenever the stream is in use.
 
-export type Section = "about" | "projects" | "skills" | "experience" | "contact";
+export type Section = "about" | "projects" | "skills" | "experience" | "blog" | "contact";
 
 const TITLES: Record<Section, string> = {
   about: "About",
   projects: "Projects",
   skills: "Skills",
   experience: "Experience",
+  blog: content.blog.title,
   contact: "Contact",
 };
 const TAGS: Record<Section, string> = {
@@ -20,6 +21,7 @@ const TAGS: Record<Section, string> = {
   projects: "ls ./work",
   skills: "cat skills",
   experience: "git log",
+  blog: "ls ./blog",
   contact: "ping varun",
 };
 
@@ -99,6 +101,8 @@ function bodyFor(sec: Section): string {
         <div class="skgroup"><h4>Education</h4><p>${content.education.school} - ${content.education.degree}, ${content.education.period}</p></div>`;
       return journey + extras;
     }
+    case "blog":
+      return `<div class="posts"><p>loading…</p></div>`;
     case "contact":
       return `<div class="ping"></div>
         <div class="contact-links">
@@ -132,7 +136,7 @@ export function openSection(sec: Section, focusId?: string): void {
   const last = s.lastElementChild as HTMLElement | null;
   if (last?.dataset.sec === sec) {
     if (!reduce) animate(last, { scale: [1, 1.015, 1], duration: 320, ease: "inOutQuad" });
-    if (focusId) expandProject(last, focusId);
+    if (focusId) focus(last, sec, focusId);
     scrollToEnd(s);
     return;
   }
@@ -148,7 +152,7 @@ export function openSection(sec: Section, focusId?: string): void {
   const body = entry.querySelector(".ebody") as HTMLElement;
   const fill = () => {
     body.innerHTML = bodyFor(sec);
-    wire(sec, entry);
+    wire(sec, entry, focusId);
     if (!reduce) {
       if (sec === "experience") {
         // cards drop in from above, top of the journey first, as the line draws down
@@ -164,7 +168,7 @@ export function openSection(sec: Section, focusId?: string): void {
         animate(targets, { opacity: [0, 1], translateY: [8, 0], delay: stagger(30), duration: 340, ease: "outQuad" });
       }
     }
-    if (focusId) expandProject(entry, focusId);
+    if (focusId && sec !== "blog") focus(entry, sec, focusId); // blog focuses once its list lands
     scrollToEnd(s);
   };
   const tag = entry.querySelector(".etag")!;
@@ -188,7 +192,83 @@ function expandProject(entry: HTMLElement, id: string): void {
   bus.emit("converge", p?.region);
 }
 
-function wire(sec: Section, entry: HTMLElement): void {
+function focus(entry: HTMLElement, sec: Section, id: string): void {
+  if (sec === "blog") expandPost(entry, id);
+  else expandProject(entry, id);
+}
+
+/* ---- blog: the list and the posts come from the static build, not the bundle ---- */
+
+type PostMeta = { slug: string; title: string; date: string; minutes: number; description: string; url: string };
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const fmtDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+
+let postsReq: Promise<PostMeta[]> | undefined;
+const loadPosts = (): Promise<PostMeta[]> =>
+  (postsReq ??= fetch("/blog/posts.json")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .catch(() => {
+      postsReq = undefined; // let the next open retry
+      return [];
+    }));
+
+async function renderPosts(entry: HTMLElement, focusSlug?: string): Promise<void> {
+  const list = entry.querySelector<HTMLElement>(".posts");
+  if (!list) return;
+  const posts = await loadPosts();
+  list.innerHTML = posts.length
+    ? posts
+        .map(
+          (p) => `<div class="proj post" data-id="${esc(p.slug)}">
+          <div class="pt"><b>${esc(p.title)}</b><small>${fmtDate(p.date)} · ${p.minutes} min read</small></div>
+          <span class="chev">▸</span>
+          <div class="pdetail"><div><p>${esc(p.description)}</p><div class="post-body"></div>
+            <a class="post-link" href="/blog/${esc(p.slug)}/" target="_blank" rel="noopener">open as page ↗</a></div></div></div>`,
+        )
+        .join("")
+    : `<p>Nothing published yet.</p>`;
+  list.querySelectorAll<HTMLElement>(".post").forEach((el) => {
+    el.onclick = (e) => {
+      if ((e.target as HTMLElement).closest(".pdetail")) return; // reading, selecting, following a link
+      if (el.classList.contains("open")) el.classList.remove("open");
+      else expandPost(entry, el.dataset.id!);
+    };
+  });
+  if (!reduce) animate(list.children, { opacity: [0, 1], translateY: [8, 0], delay: stagger(30), duration: 340, ease: "outQuad" });
+  if (focusSlug) expandPost(entry, focusSlug);
+  else scrollToEnd(streamEl());
+}
+
+/** The post body is the static page's own <article>, fetched on first open -
+ *  one renderer, so the inline post and /blog/<slug>/ can never disagree. */
+async function expandPost(entry: HTMLElement, slug: string): Promise<void> {
+  const el = entry.querySelector<HTMLElement>(`.post[data-id="${slug}"]`);
+  if (!el || el.classList.contains("open")) return;
+  entry.querySelectorAll(".post.open").forEach((o) => o.classList.remove("open"));
+  el.classList.add("open");
+  el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  const body = el.querySelector<HTMLElement>(".post-body")!;
+  if (body.dataset.loaded) return;
+  body.dataset.loaded = "1";
+  body.innerHTML = `<p>loading…</p>`;
+  try {
+    const r = await fetch(`/blog/${slug}/`);
+    if (!r.ok) throw r.status;
+    const article = new DOMParser().parseFromString(await r.text(), "text/html").querySelector("article");
+    if (!article) throw "no article";
+    article.querySelectorAll("h1, .post-meta").forEach((n) => n.remove()); // the row already shows them
+    body.innerHTML = article.innerHTML;
+    const diagrams = body.querySelectorAll<HTMLElement>("pre.mermaid");
+    if (diagrams.length) import("../blog/mermaid").then((m) => m.renderMermaid(diagrams));
+  } catch {
+    delete body.dataset.loaded;
+    body.innerHTML = `<p>couldn't load this post - <a href="/blog/${esc(slug)}/">open it as a page</a>.</p>`;
+  }
+}
+
+function wire(sec: Section, entry: HTMLElement, focusId?: string): void {
   if (sec === "projects") {
     entry.querySelectorAll<HTMLElement>(".proj").forEach((el) => {
       el.onclick = () => {
@@ -196,6 +276,8 @@ function wire(sec: Section, entry: HTMLElement): void {
         else expandProject(entry, el.dataset.id!);
       };
     });
+  } else if (sec === "blog") {
+    renderPosts(entry, focusId);
   } else if (sec === "contact") {
     runPing(entry);
   }

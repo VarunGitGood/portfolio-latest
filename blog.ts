@@ -13,7 +13,10 @@ import content from "./src/content.json" with { type: "json" };
  * pages at /blog/ and /blog/<slug>/. Not part of the canvas app - each page is
  * its own Vite HTML entry that links one stylesheet and, only when the post has
  * a ```mermaid block, one small script. Also emits /rss.xml, /sitemap.xml,
- * /robots.txt and /404.html - without a 404.html, Pages treats the site as a SPA
+ * /robots.txt, /404.html, and two JSON files: /blog/posts.json (the list the
+ * in-frame Blogs tab renders) and /blog/corpus.json (every post's markdown, which
+ * functions/ask.ts reads through env.ASSETS so the assistant can answer from it).
+ * Without a 404.html, since without one Pages treats the site as a SPA
  * and answers every unknown path (robots.txt included) with index.html and a 200.
  *
  * The pages are virtual: nothing is written into the source tree. Build feeds
@@ -40,6 +43,8 @@ interface Post {
   draft: boolean;
   minutes: number;
   html: string;
+  /** the markdown body, for the assistant */
+  text: string;
   mermaid: boolean;
 }
 
@@ -98,6 +103,7 @@ async function loadPosts(root: string, includeDrafts: boolean): Promise<Post[]> 
       draft: data.draft === true,
       minutes: Math.max(1, Math.ceil(body.split(/\s+/).filter(Boolean).length / WPM)),
       html,
+      text: body.trim(),
       mermaid: html.includes('<pre class="mermaid'),
     });
   }
@@ -183,7 +189,9 @@ function postPage(p: Post): string {
   const head =
     `\n    <meta property="article:published_time" content="${p.date.toISOString()}" />` +
     p.tags.map((t) => `\n    <meta property="article:tag" content="${esc(t)}" />`).join("") +
-    (p.mermaid ? `\n    <script type="module" src="/src/blog/mermaid.ts"></script>` : "");
+    (p.mermaid
+      ? `\n    <script type="module">import { renderMermaid } from "/src/blog/mermaid.ts"; renderMermaid(document.querySelectorAll("pre.mermaid"));</script>`
+      : "");
   return page({
     title: `${p.title} · ${c.name}`,
     description: p.description,
@@ -249,7 +257,7 @@ function notFound(): string {
     type: "website",
     head: `\n    <meta name="robots" content="noindex" />`,
     body: `      <h1 class="blog-title">404</h1>
-      <p class="blog-lede">Nothing lives at this address. Try the <a href="/">portfolio</a> or the <a href="/blog/">writing</a>.</p>`,
+      <p class="blog-lede">Nothing lives at this address. Try the <a href="/">portfolio</a> or the <a href="/blog/">${esc(c.blog.title.toLowerCase())}</a>.</p>`,
   });
 }
 
@@ -262,6 +270,17 @@ async function render(root: string, includeDrafts: boolean): Promise<Map<string,
   out.set("/sitemap.xml", sitemap(posts));
   out.set("/robots.txt", `User-agent: *\nAllow: /\nDisallow: /ask\n\nSitemap: ${site}/sitemap.xml\n`);
   out.set("/404.html", notFound());
+  const meta = (p: Post) => ({
+    slug: p.slug,
+    title: p.title,
+    date: isoDay(p.date),
+    minutes: p.minutes,
+    description: p.description,
+    tags: p.tags,
+    url: postUrl(p),
+  });
+  out.set("/blog/posts.json", JSON.stringify(posts.map(meta)));
+  out.set("/blog/corpus.json", JSON.stringify(posts.map((p) => ({ ...meta(p), text: p.text }))));
   return out;
 }
 
@@ -295,7 +314,7 @@ export function blog(): Plugin {
       for (const [url, html] of pages) if (isPage(url) && id === idFor(url)) return html;
     },
     generateBundle() {
-      for (const name of ["rss.xml", "sitemap.xml", "robots.txt"]) {
+      for (const name of ["rss.xml", "sitemap.xml", "robots.txt", "blog/posts.json", "blog/corpus.json"]) {
         this.emitFile({ type: "asset", fileName: name, source: pages.get(`/${name}`)! });
       }
     },
@@ -306,8 +325,8 @@ export function blog(): Plugin {
       });
       server.middlewares.use(async (req, res, next) => {
         const path = (req.url ?? "").split("?")[0];
-        if (!/^\/blog(\/[a-z0-9-]+)?\/?$|^\/(rss|sitemap)\.xml$/.test(path)) return next();
-        if (path.startsWith("/blog") && !path.endsWith("/")) {
+        if (!/^\/blog(\/[a-z0-9-]+)?\/?$|^\/(rss|sitemap)\.xml$|^\/blog\/(posts|corpus)\.json$/.test(path)) return next();
+        if (path.startsWith("/blog") && !path.endsWith("/") && !path.includes(".")) {
           res.writeHead(301, { Location: `${path}/` }).end();
           return;
         }
@@ -315,9 +334,9 @@ export function blog(): Plugin {
           const all = await render(config.root, true);
           const body = all.get(path);
           if (!body) return next();
-          const xml = path.endsWith(".xml");
-          res.setHeader("Content-Type", xml ? "application/xml" : "text/html");
-          res.end(xml ? body : await server.transformIndexHtml(path, body));
+          const type = path.endsWith(".xml") ? "application/xml" : path.endsWith(".json") ? "application/json" : "";
+          res.setHeader("Content-Type", type || "text/html");
+          res.end(type ? body : await server.transformIndexHtml(path, body));
         } catch (e) {
           next(e);
         }
