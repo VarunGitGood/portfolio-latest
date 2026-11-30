@@ -126,7 +126,7 @@ export function initChat(): void {
     if (n < LIMIT) hideSugg();
   };
   sugg.innerHTML = content.suggestedQuestions
-    .map((s) => `<span class="sq" data-q="${esc(s.question)}">${esc(s.label)}</span>`)
+    .map((s) => `<button type="button" class="sq" data-q="${esc(s.question)}">${esc(s.label)}</button>`)
     .join("");
   sugg.querySelectorAll<HTMLElement>(".sq").forEach((el) => {
     el.onclick = () => {

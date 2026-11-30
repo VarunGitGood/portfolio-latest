@@ -14,27 +14,19 @@ const SECTIONS: { sec: Section; label: string }[] = [
 /** The section tabs. */
 export function initDock(): void {
   const dock = document.getElementById("dock")!;
-  dock.setAttribute("role", "tablist");
   dock.innerHTML = SECTIONS.map(
-    (s) => `<div class="pill" role="tab" tabindex="0" aria-selected="false" data-sec="${s.sec}">${s.label}</div>`,
+    (s) => `<button type="button" class="navlink" data-sec="${s.sec}">${s.label}</button>`,
   ).join("");
-  const pills = dock.querySelectorAll<HTMLElement>(".pill");
-  pills.forEach((p) => {
-    p.onclick = () => openSection(p.dataset.sec as Section);
-    p.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openSection(p.dataset.sec as Section);
-      }
-    };
-  });
+  const pills = dock.querySelectorAll<HTMLElement>(".navlink");
+  pills.forEach((p) => (p.onclick = () => openSection(p.dataset.sec as Section)));
 
   // the stream owns which section is current - undocking clears it
   bus.on("section", (sec) => {
     pills.forEach((p) => {
       const on = p.dataset.sec === sec;
       p.classList.toggle("active", on);
-      p.setAttribute("aria-selected", String(on));
+      if (on) p.setAttribute("aria-current", "true");
+      else p.removeAttribute("aria-current");
     });
   });
 }
