@@ -2,8 +2,8 @@
 
 /* Design tokens - pastel, clean, dark. */
 @theme {
-  --color-bg-0: #050507;
-  --color-bg-1: #0a0a14;
+  --color-bg-0: #0b0c0e;
+  --color-bg-1: #0b0c0e;
   --color-bg-2: #101024;
   --color-text: #eceef2;
   --color-muted: #9aa0ab;
@@ -19,8 +19,8 @@
 }
 
 :root {
-  --bg-0: #050507;
-  --bg-1: #0a0a14;
+  --bg-0: #0b0c0e;
+  --bg-1: #0b0c0e;
   --text: #eceef2;
   --muted: #9aa0ab;
   --faint: #5f636e;
@@ -45,20 +45,17 @@
    a fixed full-screen layout with its own scroller, so the page underneath holds still */
 html:has(.frame.docked) { overflow: hidden; }
 body {
-  background: radial-gradient(130% 130% at 50% 0%, #0c0c1a 0%, var(--bg-1) 42%, var(--bg-0) 100%);
+  background: var(--bg-0);
   color: var(--text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   position: relative;
 }
-body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
-  background: radial-gradient(120% 90% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.5) 100%);
-}
 
 /* starts after first paint (main.ts) and fades in over content that is already there */
 #bg { position: fixed; inset: 0; z-index: 1; display: block; opacity: 0; transition: opacity 1.2s ease; }
-#bg.on { opacity: 1; }
+/* the smoke is texture, not a light source: at 20% it never competes with text */
+#bg.on { opacity: 0.2; }
 /* ---- layout -------------------------------------------------------------
    Landing: no container. One left-aligned column, ~60ch, sitting on the page,
    in plain document flow: name, identity, bar, suggestions, tabs.

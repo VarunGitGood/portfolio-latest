@@ -78,7 +78,7 @@ function meta(): string {
     `<meta name="twitter:card" content="summary" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
-    `<meta name="theme-color" content="#050507" />`,
+    `<meta name="theme-color" content="#0b0c0e" />`,
     `<link rel="alternate" type="application/rss+xml" title="${esc(c.name)} \u00b7 ${esc(c.blog.title)}" href="/rss.xml" />`,
     `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, "\\u003c")}</script>`,
   ].join("\n    ");
