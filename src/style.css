@@ -420,7 +420,8 @@ html.no-js #static a { color: var(--accent-light); }
   .askbar { padding: 13px 15px; }
   .askbar input { font-size: 16px; } /* below 16px iOS zooms the whole page on focus */
   /* nav moves to the top-left and scrolls sideways rather than wrap into the name */
-  .dock { top: 14px; left: var(--pad); right: var(--pad); margin: 0 0 0 -8px; overflow-x: auto; scrollbar-width: none; }
+  .dock { top: 14px; left: var(--pad); right: var(--pad); margin: 0 0 0 -6px; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .navlink { flex-shrink: 0; padding: 4px 6px; font-size: 13.5px; } /* never squeeze into each other */
   .frame.docked { padding-top: 52px; }
   .work-list { grid-template-columns: 1fr; gap: 24px; }
   .frame.docked .hero .esc-hint { display: none; } /* no esc key on a phone */
@@ -429,6 +430,12 @@ html.no-js #static a { color: var(--accent-light); }
   .exp .per { float: none; display: block; margin-top: 3px; } /* stops overlapping the role */
   .contact-links { flex-wrap: wrap; }
   .toast { bottom: 96px; }
+}
+
+/* narrowest phones: six links stop fitting one row - wrap rather than clip */
+@media (max-width: 380px) {
+  .dock { flex-wrap: wrap; overflow: visible; }
+  .frame.docked { padding-top: 76px; }
 }
 
 /* touch: there is no pointer to leave, so a lift state sticks after the tap */
