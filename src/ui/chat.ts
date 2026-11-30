@@ -100,14 +100,18 @@ function mockAnswer(q: string, onToken: (t: string) => void): Promise<void> {
 export function initChat(): void {
   const input = document.getElementById("ask") as HTMLInputElement;
   const convo = document.getElementById("stream")!;
-  const kbd = document.getElementById("askKbd")!;
+  const help = document.getElementById("askHelp")!;
   const sugg = document.getElementById("sugg")!;
   const askbar = document.getElementById("askbar")!;
   const say = document.getElementById("say")!; // screen-reader announcement, once per answer
   let busy = false;
 
   const remaining = () => Math.max(0, LIMIT - used());
-  const refreshKbd = () => (kbd.textContent = Number.isFinite(LIMIT) ? `${remaining()} left` : "↵");
+  // the quota is helper text under the bar, and only once there is a quota to speak of
+  const refreshHelp = () => {
+    if (used() > 0)
+      help.textContent = `${remaining()} of ${LIMIT} questions left today · answered by a tool-calling model on the edge`;
+  };
 
   // suggested questions - onboarding for visitors who don't know what to ask;
   // gone for good after the first real question
@@ -118,7 +122,7 @@ export function initChat(): void {
     const n = await askRemaining();
     if (n === null) return;
     localStorage.setItem("ask_used", String(LIMIT - n));
-    refreshKbd();
+    refreshHelp();
     if (n < LIMIT) hideSugg();
   };
   sugg.innerHTML = content.suggestedQuestions
@@ -250,7 +254,7 @@ export function initChat(): void {
       askbar.classList.remove("busy");
       input.disabled = false;
       input.focus();
-      refreshKbd();
+      refreshHelp();
       void syncRemaining();
     }
   }
@@ -267,6 +271,6 @@ export function initChat(): void {
       input.focus();
     }
   });
-  refreshKbd();
+  refreshHelp();
   void syncRemaining();
 }

@@ -200,28 +200,37 @@ h1 {
 }
 .msg-ev a:hover { color: var(--accent-light); border-color: rgba(124, 196, 196, 0.45); background: rgba(124, 196, 196, 0.14); }
 
-/* ---- ask bar (centered on landing, docks to bottom when chatting) ---- */
+/* ---- ask bar: a terminal prompt. Solid 1px border, no glass, no glow ---- */
 .askbar {
   position: relative; width: 100%; margin-top: 40px; z-index: 7;
-  display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-radius: 14px;
-  background: var(--glass); border: 1px solid var(--border);
-  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.015) inset;
-  transition: border-color 0.25s, box-shadow 0.25s;
+  display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 10px;
+  background: #0e0f12; border: 1px solid #2a2d33;
+  transition: border-color 0.25s;
 }
 .frame.docked .askbar { width: min(792px, 100%); margin-top: 0; }
-.askbar:focus-within { border-color: rgba(124, 196, 196, 0.45); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55), 0 0 18px -8px rgba(124, 196, 196, 0.4); }
-/* breathing glow while the assistant thinks/streams */
+.askbar:focus-within { border-color: #4a4f58; }
+/* the border breathes while the assistant thinks/streams */
 .askbar.busy { animation: askBusy 1.6s ease-in-out infinite; }
-@keyframes askBusy {
-  0%, 100% { border-color: rgba(124, 196, 196, 0.25); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55), 0 0 14px -8px rgba(124, 196, 196, 0.25); }
-  50% { border-color: rgba(124, 196, 196, 0.6); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55), 0 0 26px -6px rgba(124, 196, 196, 0.55); }
+@keyframes askBusy { 50% { border-color: rgba(124, 196, 196, 0.55); } }
+.askbar .prompt { font-family: var(--font-mono); font-size: 15px; color: var(--accent); white-space: nowrap; }
+.askbar .field { position: relative; flex: 1; min-width: 0; display: flex; }
+.askbar input {
+  flex: 1; min-width: 0; background: none; border: none; outline: none;
+  color: var(--text); caret-color: var(--accent); font-family: var(--font-mono); font-size: 16px;
 }
-.askbar .mag { color: var(--accent); font-family: var(--font-mono); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s; }
-.askbar:focus-within .mag { transform: translateX(3px); color: var(--accent-light); }
-.askbar input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-family: var(--font-body); font-size: 16px; }
 .askbar input::placeholder { color: var(--faint); }
 .askbar input:disabled { opacity: 0.5; }
-.askbar .kbd { font-family: var(--font-mono); font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+/* Terminal caret: a blinking block while the prompt is empty and idle, with the
+   hint indented past it. On focus the native (teal) caret takes the same spot. */
+.askbar .caret {
+  position: absolute; left: 0; top: 50%; width: 0.6em; height: 1.2em; transform: translateY(-50%);
+  font-size: 16px; background: var(--accent); pointer-events: none; animation: blink 1.05s steps(1) infinite;
+}
+.askbar input:placeholder-shown:not(:focus) { text-indent: 1.4ch; }
+.askbar:focus-within .caret, .askbar.busy .caret, .askbar .field:has(input:not(:placeholder-shown)) .caret { display: none; }
+.ask-help { margin-top: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--faint); }
+.ask-help:empty { display: none; }
+.frame.docked .ask-help { margin-top: -6px; }
 
 /* suggested questions, under the bar; gone after the first question */
 .sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -235,9 +244,6 @@ h1 {
 }
 .sq:hover { color: var(--fill-text); }
 
-/* the engineering wink */
-.credit { order: 9; margin-top: 28px; font-family: var(--font-mono); font-size: 10px; color: var(--faint); letter-spacing: 0.04em; }
-.frame.docked .credit { display: none; }
 
 /* ---- tabs: under the landing stack, at the bottom of the docked layout ---- */
 .dock { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
@@ -410,7 +416,6 @@ html.no-js #static a { color: var(--accent-light); }
   }
   .askbar { padding: 13px 15px; }
   .askbar input { font-size: 16px; } /* below 16px iOS zooms the whole page on focus */
-  .askbar .kbd { font-size: 10px; padding: 3px 6px; }
   .sq { font-size: 12.5px; padding: 7px 12px; }
   .dock { gap: 8px; max-width: 94%; }
   .pill {
@@ -419,7 +424,6 @@ html.no-js #static a { color: var(--accent-light); }
     backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(20, 22, 30, 0.9);
   }
   .frame.docked .hero .esc-hint { display: none; } /* no esc key on a phone */
-  .credit { display: none; }
   .msg-q { max-width: 92%; }
   .proj .pdetail p { padding-left: 0; } /* the 52px title indent is half a phone */
   .exp .per { float: none; display: block; margin-top: 3px; } /* stops overlapping the role */

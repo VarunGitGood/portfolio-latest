@@ -35,15 +35,18 @@
         <div class="sr-only" id="say" role="status" aria-live="polite"></div>
 
         <div class="askbar" id="askbar">
-          <span class="mag" aria-hidden="true">›</span>
+          <span class="prompt" aria-hidden="true">vrun.in ~ $</span>
           <label class="sr-only" for="ask">Ask about Varun's work</label>
-          <input id="ask" placeholder="ask me anything…" autocomplete="off" spellcheck="false" />
-          <span class="kbd" id="askKbd">↵</span>
+          <span class="field">
+            <span class="caret" aria-hidden="true"></span>
+            <input id="ask" placeholder="ask me anything" autocomplete="off" spellcheck="false" />
+          </span>
         </div>
+        <!-- quota and the engineering wink, shown only once a question has been asked -->
+        <p class="ask-help" id="askHelp"></p>
         <div class="sugg" id="sugg"></div>
 
         <div class="dock" id="dock"></div>
-        <div class="credit">ai · tool-calling assistant on the edge · 5 questions/day</div>
       </div>
     </div>
 
