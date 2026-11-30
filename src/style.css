@@ -33,8 +33,8 @@
   --glass-hi: rgba(255, 255, 255, 0.08);
   --border: rgba(255, 255, 255, 0.09);
   --border-hi: rgba(255, 255, 255, 0.18);
-  --fill: #1e4245; /* button hover fill: deep teal, well under the accent's brightness */
-  --fill-text: #f4f6f8;
+  --fill: #008080; /* button hover fill: plain CSS teal - white text on it is 4.8:1 */
+  --fill-text: #ffffff;
   --font-display: "Geist Variable", system-ui, -apple-system, sans-serif;
   --font-body: "Inter Variable", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -293,7 +293,7 @@ h1 .ch {
   background: rgba(20, 22, 30, 0.6); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px;
   white-space: nowrap; flex-shrink: 0;
   /* transform/opacity excluded - anime.js drives those at boot */
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  transition: color 0.35s ease-out, border-color 0.2s, background 0.2s;
 }
 .sq:hover { color: var(--fill-text); }
 
@@ -323,7 +323,7 @@ h1 .ch {
   background: rgba(20, 22, 30, 0.72); border: 1px solid rgba(255, 255, 255, 0.09);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   display: flex; align-items: center; user-select: none; white-space: nowrap;
-  transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+  transition: color 0.35s ease-out, border-color 0.2s, background 0.2s, transform 0.2s;
 }
 .pill:hover { color: var(--fill-text); transform: translateY(-2px); }
 .pill:active { transform: translateY(0) scale(0.96); }
@@ -331,7 +331,7 @@ h1 .ch {
 .pill.active { color: var(--fill-text); }
 
 /* Buttons: no outline on hover. A dark-teal fill springs out from the centre
-   (slight overshoot, ~250ms) and the label lifts to near-white. The fill is a
+   (gentle overshoot, ~450ms) and the label goes white. The fill is a
    ::before so it can scale without touching the box, and so the transform and
    opacity anime.js owns on .sq at boot stay untouched. Reduced motion drops the
    transition and leaves the colour change. */
@@ -339,7 +339,7 @@ h1 .ch {
 .pill::before, .sq::before, .contact-links a::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fill);
   opacity: 0; transform: scale(0.5);
-  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.12s ease-out;
+  transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.28s ease-out;
 }
 .pill:hover::before, .pill.active::before, .sq:hover::before, .contact-links a:hover::before { opacity: 1; transform: none; }
 
@@ -396,6 +396,7 @@ h1 .ch {
 .contact-links { display: flex; gap: 10px; margin-top: 18px; opacity: 0; transform: translateY(8px); transition: 0.5s 0.2s; }
 .contact-links.on { opacity: 1; transform: none; }
 .contact-links a { font-family: var(--font-mono); font-size: 14px; color: var(--text); text-decoration: none; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 9px; padding: 9px 14px; }
+.contact-links a { transition: color 0.35s ease-out; }
 .contact-links a:hover { color: var(--fill-text); }
 
 /* blog posts read inline: the static page's own <article>, restyled for the stream */
