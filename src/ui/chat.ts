@@ -2,7 +2,6 @@ import { animate } from "animejs";
 import { bus } from "../bus";
 import { ask, askRemaining, AskError, type Cite, type StepEvent } from "./ask";
 import { dockFrame, scrollToEnd } from "./stream";
-import { measureCluster } from "./dock";
 import { runAction } from "./actions";
 import { content } from "../data";
 
@@ -131,7 +130,6 @@ export function initChat(): void {
       submit();
     };
   });
-  measureCluster(); // the chip row's real height is what positions the tabs
   if (used() > 0) hideSugg();
 
   function toast(msg: string) {

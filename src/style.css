@@ -41,7 +41,9 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; }
+/* the landing scrolls (Selected work sits under the fold); the docked view is
+   a fixed full-screen layout with its own scroller, so the page underneath holds still */
+html:has(.frame.docked) { overflow: hidden; }
 body {
   background: radial-gradient(130% 130% at 50% 0%, #0c0c1a 0%, var(--bg-1) 42%, var(--bg-0) 100%);
   color: var(--text);
@@ -57,50 +59,25 @@ body::after {
 /* starts after first paint (main.ts) and fades in over content that is already there */
 #bg { position: fixed; inset: 0; z-index: 1; display: block; opacity: 0; transition: opacity 1.2s ease; }
 #bg.on { opacity: 1; }
-#stage { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; }
+/* ---- layout -------------------------------------------------------------
+   Landing: no container. One left-aligned column, ~60ch, sitting on the page,
+   in plain document flow: name, identity, bar, suggestions, tabs.
+   Docked (a question asked or a section opened): the same column becomes a
+   fixed full-screen layout - name header, scrolling stream, bar at the bottom.
+   The bar is one element moving between those two flow positions; stream.ts
+   FLIPs it so the move reads as a glide. */
+:root { --pad: clamp(20px, 7vw, 112px); }
+#stage { position: relative; z-index: 6; padding: 0 var(--pad); }
 .frame {
-  width: 81vw; height: 81vh; border-radius: 24px; position: relative; overflow: hidden;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
-  /* Static, never animated: this is 81vw × 81vh of backdrop-filter sampling a
-     canvas that already repaints every frame. Ramping the blur re-rasterized
-     that whole area per frame and was the boot stutter. The glass now fogs in
-     via opacity, which the compositor handles for free. */
-  backdrop-filter: blur(15px) saturate(115%); -webkit-backdrop-filter: blur(15px) saturate(115%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 34px 90px -24px rgba(0, 0, 0, 0.7), 0 0 50px -14px rgba(255, 255, 255, 0.04);
+  position: relative; max-width: 60ch; min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; padding: clamp(96px, 24vh, 220px) 0 64px;
 }
-.frame::before {
-  content: ""; position: absolute; inset: 0; border-radius: 24px; pointer-events: none; z-index: 9;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude; -webkit-mask-composite: xor;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.08), 0 0 1px rgba(255, 255, 255, 0.2);
-  opacity: 0.55;
+.frame.docked {
+  position: fixed; inset: 0; max-width: none; min-height: 0;
+  padding: 24px var(--pad) 20px; gap: 14px;
 }
-
-/* ---- landing vertical allocation (H = frame height, 81vh), top to bottom ----
-   whole cluster (hero → bar → chips → tabs) optically centered on 50%H
-   hero center 35%H; the hero is a name plus a three-line identity stack, so its
-   half-height is ~97px at the base type size and its bottom edge is 35%H + 97
-   bar center 54%H (bottom: 46% + translateY(50%)); its top edge = 54%H − --bar-half
-   The hero must clear that top edge: half + --bar-half < 0.19 × H. Every height
-   tier below exists to keep that true as H shrinks.
-   chips: 14px below the bar, then tabs 14px below the chips.
-   The two variable rows (chips, tabs) report their own height into --sugg-h /
-   --pill-h from dock.ts measureCluster() - the fallbacks below are only what the
-   first paint uses. Nothing here assumes a font metric. */
-.hero {
-  position: absolute; left: 50%; top: 35%; transform: translate(-50%, -50%);
-  width: min(640px, 86%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px;
-  transition:
-    left 0.6s cubic-bezier(0.16, 1, 0.3, 1), top 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), gap 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.frame.docked .hero {
-  left: 38px; top: 28px; transform: translate(0, 0);
-  flex-direction: row; align-items: center; gap: 12px; width: auto; text-align: left;
-  cursor: pointer;
-}
+.hero { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.frame.docked .hero { flex-direction: row; align-items: center; gap: 12px; cursor: pointer; align-self: flex-start; }
 .frame.docked .hero:hover h1 { filter: brightness(1.3); }
 .frame.docked .ident { opacity: 0; position: absolute; pointer-events: none; transition: opacity 0.15s ease; }
 /* back affordance: the docked name is clickable, so say so */
@@ -121,7 +98,9 @@ body::after {
 h1 {
   font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; font-size: clamp(46px, 7.5vw, 88px); line-height: 1;
   background: linear-gradient(180deg, #f4f5f8, #cfd2da); -webkit-background-clip: text; background-clip: text; color: transparent; text-wrap: balance;
-  transition: font-size 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease;
+  /* no font-size transition: the size change shifts the flow layout under the
+     bar while stream.ts FLIPs it, and the bar would land then drift */
+  transition: filter 0.25s ease;
 }
 .frame.docked h1 { font-size: 21px; letter-spacing: -0.01em; }
 /* per-letter spans (boot materialize) - gradient per span, same vertical ramp */
@@ -133,7 +112,7 @@ h1 .ch {
 /* Identity stack under the name: what he is, where/with what, what he works on.
    Static - no typing, no rotation. A recruiter reads all three in one glance,
    and the text is prerendered into index.html rather than painted in by JS. */
-.ident { display: flex; flex-direction: column; align-items: center; gap: 9px; max-width: 100%; }
+.ident { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; max-width: 100%; }
 .ident-role {
   font-family: var(--font-body); font-weight: 500; font-size: clamp(15px, 2.4vw, 19px);
   color: var(--text); letter-spacing: -0.01em;
@@ -145,23 +124,22 @@ h1 .ch {
 }
 /* short hairline separating the positioning from the focus line */
 .ident-focus::before {
-  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  content: ""; position: absolute; top: 0; left: 0;
   width: 48px; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(124, 196, 196, 0.5), transparent);
+  background: linear-gradient(90deg, rgba(124, 196, 196, 0.5), transparent);
 }
 
 /* ---- the stream: one scroll surface for sections + chat ---- */
 .stream {
-  position: absolute; left: 50%; transform: translateX(-50%); top: 72px; bottom: 148px; width: min(792px, 86%);
-  overflow-y: auto; display: flex; flex-direction: column; gap: 26px; padding: 26px 6px;
-  opacity: 0; pointer-events: none; transition: opacity 0.5s ease 0.15s;
+  display: none; flex: 1; min-height: 0; width: min(792px, 100%);
+  overflow-y: auto; flex-direction: column; gap: 26px; padding: 26px 6px;
   /* text melts into the glass at both ends instead of clipping */
   mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
   /* thin glass scrollbar, visible only while hovering */
   scrollbar-width: thin; scrollbar-color: transparent transparent;
 }
-.frame.docked .stream { opacity: 1; pointer-events: auto; }
+.frame.docked .stream { display: flex; }
 .stream:hover { scrollbar-color: rgba(124, 196, 196, 0.35) transparent; }
 .stream::-webkit-scrollbar { width: 4px; }
 .stream::-webkit-scrollbar-track { background: transparent; }
@@ -245,13 +223,13 @@ h1 .ch {
 
 /* ---- ask bar (centered on landing, docks to bottom when chatting) ---- */
 .askbar {
-  position: absolute; left: 50%; bottom: 46%; transform: translate(-50%, 50%); width: min(627px, 80%); z-index: 7;
+  position: relative; width: 100%; margin-top: 40px; z-index: 7;
   display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-radius: 14px;
   background: var(--glass); border: 1px solid var(--border);
   box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.015) inset;
-  transition: bottom 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s, box-shadow 0.25s;
+  transition: border-color 0.25s, box-shadow 0.25s;
 }
-.frame.docked .askbar { bottom: 78px; transform: translate(-50%, 0); }
+.frame.docked .askbar { width: min(792px, 100%); margin-top: 0; }
 .askbar:focus-within { border-color: rgba(124, 196, 196, 0.45); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55), 0 0 18px -8px rgba(124, 196, 196, 0.4); }
 /* breathing glow while the assistant thinks/streams */
 .askbar.busy { animation: askBusy 1.6s ease-in-out infinite; }
@@ -266,17 +244,9 @@ h1 .ch {
 .askbar input:disabled { opacity: 0.5; }
 .askbar .kbd { font-family: var(--font-mono); font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
 
-/* suggested questions - one row right under the askbar; its measured height
-   feeds --sugg-h, which is what pushes the tabs down. Chips must never wrap:
-   a two-line row used to grow straight into the tabs. */
-.sugg {
-  position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%);
-  width: max-content; max-width: 96vw; display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap;
-  transition: opacity 0.4s ease;
-}
-/* docked = stream in use; chips would sit on top of the content, so they go */
-.frame.docked .sugg { opacity: 0; pointer-events: none; }
-.sugg.gone { opacity: 0; pointer-events: none; }
+/* suggested questions, under the bar; gone after the first question */
+.sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.frame.docked .sugg, .sugg.gone { display: none; }
 .sq {
   font-family: var(--font-body); font-size: 13px; color: var(--muted); cursor: pointer; user-select: none;
   background: rgba(20, 22, 30, 0.6); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px;
@@ -287,24 +257,12 @@ h1 .ch {
 .sq:hover { color: var(--fill-text); }
 
 /* the engineering wink */
-.credit {
-  position: absolute; right: 18px; bottom: 18px; z-index: 8;
-  font-family: var(--font-mono); font-size: 10px; color: var(--faint); letter-spacing: 0.04em;
-}
-/* docked tabs land on top of it - fade it out rather than let them collide */
-.frame.docked .credit { animation: creditOut 0.3s ease forwards; }
-@keyframes creditOut { to { opacity: 0; } }
+.credit { order: 9; margin-top: 28px; font-family: var(--font-mono); font-size: 10px; color: var(--faint); letter-spacing: 0.04em; }
+.frame.docked .credit { display: none; }
 
-/* ---- tabs: grouped under the askbar on landing, glide to the bottom edge
-   once the frame docks (message sent or section opened) ---- */
-.dock {
-  /* bar half-height + chip block (gap + row, 0 when hidden) + gap + pill height */
-  position: absolute; left: 50%; transform: translateX(-50%); z-index: 8;
-  bottom: calc(46% - var(--bar-half, 26px) - var(--sugg-h, 49px) - 14px - var(--pill-h, 38px));
-  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
-  transition: bottom 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.frame.docked .dock { bottom: 22px; }
+/* ---- tabs: under the landing stack, at the bottom of the docked layout ---- */
+.dock { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+.frame.docked .dock { margin-top: 0; }
 .pill {
   font-family: var(--font-body); font-size: 13.5px; color: var(--muted); padding: 10px 18px; border-radius: 12px; cursor: pointer;
   background: rgba(20, 22, 30, 0.72); border: 1px solid rgba(255, 255, 255, 0.09);
@@ -462,53 +420,18 @@ html.no-js #static li::marker { color: var(--accent-deep); }
 html.no-js #static b { color: var(--text); }
 html.no-js #static a { color: var(--accent-light); }
 
-/* height tiers: the hero is now three lines taller than it was, so it has to
-   shed height before its bottom edge reaches the askbar (top edge 54%H − half) */
-@media (max-height: 820px) {
-  .hero { top: 34%; gap: 20px; }
-  h1 { font-size: clamp(40px, 6.5vw, 64px); }
-}
-@media (max-height: 700px) {
-  .hero { top: 33%; gap: 16px; }
-  h1 { font-size: clamp(34px, 5.5vw, 52px); }
-  .ident { gap: 7px; }
-  .ident-focus { display: none; } /* positioning survives, flavour goes */
-}
-@media (max-height: 680px) {
-  /* onboarding sugar loses to legibility on tiny screens; --sugg-h measures 0
-     from here, so the tabs close the gap on their own */
-  .sugg { display: none; }
-}
-@media (max-height: 560px) {
-  .hero { top: 31%; gap: 12px; }
-  h1 { font-size: clamp(28px, 5vw, 40px); }
-  .ident-cred { display: none; } /* the role line is the one that has to stay */
-}
 
-/* ---- phone ----
-   The frame stops being a card and becomes the viewport. Two things drive the
-   rest: 100dvh, so the mobile URL bar can't push the dock off-screen, and the
-   five tabs wrapping to two rows, which every bottom-anchored offset below
-   reads back out of the measured --pill-h instead of a desktop constant. */
+/* ---- phone ---- */
 @media (max-width: 640px) {
-  .frame {
-    width: 100vw; height: 100vh; height: 100dvh; border-radius: 0;
-    /* a full-screen backdrop-filter sampling a canvas that repaints every frame
-       is the most expensive thing on the page - phones get a cheaper blur */
-    backdrop-filter: blur(9px) saturate(112%); -webkit-backdrop-filter: blur(9px) saturate(112%);
-  }
+  /* dvh, so the mobile URL bar can't push the docked bar off-screen */
+  .frame.docked { height: 100dvh; padding: 14px var(--pad) 14px; }
   .stream {
-    width: 92%; padding: 26px 2px;
-    bottom: calc(106px + var(--pill-h, 38px)); /* askbar bottom + its height + gap */
+    padding: 26px 2px;
     overscroll-behavior: contain; /* don't hand the rubber-band back to the page */
   }
-  .askbar { width: 92%; padding: 13px 15px; }
-  .frame.docked .askbar { bottom: calc(36px + var(--pill-h, 38px)); } /* dock bottom + gap */
+  .askbar { padding: 13px 15px; }
   .askbar input { font-size: 16px; } /* below 16px iOS zooms the whole page on focus */
   .askbar .kbd { font-size: 10px; padding: 3px 6px; }
-  /* chips are the only thing telling a phone visitor what to ask, so they wrap
-     here rather than hide; measureCluster reports the taller row into --sugg-h */
-  .sugg { flex-wrap: wrap; max-width: 94vw; }
   .sq { font-size: 12.5px; padding: 7px 12px; }
   .dock { gap: 8px; max-width: 94%; }
   .pill {
@@ -516,14 +439,13 @@ html.no-js #static a { color: var(--accent-light); }
     /* five of these over the frame's own blur; opaque background instead */
     backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(20, 22, 30, 0.9);
   }
-  .frame.docked .hero { left: 16px; top: 14px; }
   .frame.docked .hero .esc-hint { display: none; } /* no esc key on a phone */
   .credit { display: none; }
   .msg-q { max-width: 92%; }
   .proj .pdetail p { padding-left: 0; } /* the 52px title indent is half a phone */
   .exp .per { float: none; display: block; margin-top: 3px; } /* stops overlapping the role */
   .contact-links { flex-wrap: wrap; }
-  .toast { bottom: calc(96px + var(--pill-h, 38px)); }
+  .toast { bottom: 96px; }
 }
 
 /* touch: there is no pointer to leave, so a lift state sticks after the tap */

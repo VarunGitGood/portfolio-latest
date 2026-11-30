@@ -40,17 +40,28 @@ export function scrollToEnd(el: HTMLElement, smooth = true): void {
 
 let docked = false;
 
+/** The bar sits in the landing column, then at the bottom of the docked
+ *  layout: one element between two flow positions. FLIP it so the jump
+ *  reads as a glide. */
+function flipBar(change: () => void): void {
+  const bar = document.getElementById("askbar")!;
+  const before = bar.getBoundingClientRect().top;
+  change();
+  const dy = before - bar.getBoundingClientRect().top;
+  if (!reduce && dy) animate(bar, { translateY: [dy, 0], duration: 560, ease: "outCubic" });
+}
+
 export function dockFrame(): void {
   if (docked) return;
   docked = true;
-  frame().classList.add("docked");
+  flipBar(() => frame().classList.add("docked"));
   document.getElementById("hero")!.title = "back to start";
 }
 
 export function undockFrame(): void {
   if (!docked) return;
   docked = false;
-  frame().classList.remove("docked");
+  flipBar(() => frame().classList.remove("docked"));
   document.getElementById("hero")!.removeAttribute("title");
   bus.emit("section", null); // back on the landing - no tab is current
 }

@@ -11,23 +11,7 @@ const SECTIONS: { sec: Section; label: string }[] = [
   { sec: "contact", label: "Contact" },
 ];
 
-/** The landing stack (bar → chips → tabs) is laid out by offsets, so the two
- *  variable-height rows report their real height instead of being guessed at.
- *  Called again by initChat once the chips exist, and on resize. */
-export function measureCluster(): void {
-  const frame = document.getElementById("frame");
-  const dock = document.getElementById("dock");
-  const sugg = document.getElementById("sugg");
-  const bar = document.getElementById("askbar");
-  if (!frame) return;
-  if (bar) frame.style.setProperty("--bar-half", bar.offsetHeight / 2 + "px");
-  if (dock) frame.style.setProperty("--pill-h", dock.offsetHeight + "px");
-  // the chip row carries its own 14px gap, so it collapses to nothing when the
-  // short-viewport tier hides it and the tabs slide up on their own
-  if (sugg) frame.style.setProperty("--sugg-h", (sugg.offsetHeight ? sugg.offsetHeight + 14 : 0) + "px");
-}
-
-/** Tabs live permanently at the bottom of the frame. */
+/** The section tabs. */
 export function initDock(): void {
   const dock = document.getElementById("dock")!;
   dock.setAttribute("role", "tablist");
@@ -53,9 +37,4 @@ export function initDock(): void {
       p.setAttribute("aria-selected", String(on));
     });
   });
-
-  measureCluster();
-  addEventListener("resize", measureCluster);
-  // the webfonts land after first paint and change both rows' height
-  document.fonts?.ready.then(measureCluster);
 }
