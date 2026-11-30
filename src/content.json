@@ -397,6 +397,11 @@
     "period": "Dec 2021-May 2025"
   },
   "blogs": [],
+  "blog": {
+    "url": "/blog/",
+    "title": "Writing",
+    "description": "Engineering notes on retrieval, agent orchestration and Go services."
+  },
   "contact": {
     "email": "varun7singh10@gmail.com",
     "github": "https://github.com/VarunGitGood",

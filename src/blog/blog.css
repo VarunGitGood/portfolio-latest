@@ -1,0 +1,93 @@
+/* Blog pages only - the main canvas page never loads this file. */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/inter";
+@import "@fontsource/jetbrains-mono/400.css";
+
+:root {
+  --bg-0: #050507;
+  --bg-1: #0a0a14;
+  --text: #eceef2;
+  --muted: #9aa0ab;
+  --faint: #5f636e;
+  --accent: #7cc4c4;
+  --accent-light: #a7dede;
+  --border: rgba(255, 255, 255, 0.09);
+  --font-display: "Geist Variable", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(130% 80% at 50% 0%, #0c0c1a 0%, var(--bg-1) 42%, var(--bg-0) 100%) fixed;
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* nav and main share one font context so their 70ch columns line up */
+.blog-nav { max-width: 70ch; margin: 0 auto; padding: 28px 20px 0; display: flex; gap: 18px; }
+.blog-nav a { color: var(--muted); text-decoration: none; font-family: var(--font-mono); font-size: 13px; }
+.blog-nav a:first-child { color: var(--text); margin-right: auto; }
+.blog-nav a:hover { color: var(--accent-light); }
+
+.blog-main { max-width: 70ch; margin: 0 auto; padding: 40px 20px 80px; }
+
+.blog-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(32px, 6vw, 44px); letter-spacing: -0.03em; }
+.blog-lede { color: var(--muted); margin-top: 10px; line-height: 1.6; }
+.blog-lede a { color: var(--accent-light); }
+
+.post-list { list-style: none; margin-top: 40px; display: grid; gap: 34px; }
+.post-list a { text-decoration: none; color: var(--text); }
+.post-list h2 { font-family: var(--font-display); font-weight: 600; font-size: 21px; letter-spacing: -0.01em; }
+.post-list a:hover h2 { color: var(--accent-light); }
+.post-list p { color: var(--muted); line-height: 1.6; margin-top: 6px; }
+
+.post-meta { font-family: var(--font-mono); font-size: 12.5px; color: var(--faint) !important; }
+.post-meta .tags span { color: var(--accent); }
+
+.back { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--muted); text-decoration: none; margin: 8px 0 28px; }
+.back:last-child { margin: 48px 0 0; }
+.back:hover { color: var(--accent-light); }
+
+.blog-main .prose {
+  max-width: 70ch;
+  font-family: var(--font-body);
+  --tw-prose-invert-body: #c9ccd3;
+  --tw-prose-invert-headings: var(--text);
+  --tw-prose-invert-links: var(--accent-light);
+  --tw-prose-invert-bold: var(--text);
+  --tw-prose-invert-bullets: var(--faint);
+  --tw-prose-invert-counters: var(--muted);
+  --tw-prose-invert-hr: var(--border);
+  --tw-prose-invert-quotes: var(--text);
+  --tw-prose-invert-quote-borders: var(--accent);
+  --tw-prose-invert-captions: var(--muted);
+  --tw-prose-invert-code: var(--accent-light);
+  --tw-prose-invert-th-borders: rgba(255, 255, 255, 0.18);
+  --tw-prose-invert-td-borders: var(--border);
+}
+.prose :is(h1, h2, h3, h4) { font-family: var(--font-display); letter-spacing: -0.02em; }
+.prose h1 { margin-bottom: 0.4em; }
+.prose a.header-anchor { color: inherit; text-decoration: none; }
+.prose a.header-anchor:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.prose :is(code, pre, kbd) { font-family: var(--font-mono); }
+.prose :not(pre) > code::before, .prose :not(pre) > code::after { content: none; }
+.prose pre.shiki {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.prose img { border-radius: 10px; }
+/* wide tables scroll inside themselves instead of widening the page on a phone */
+.prose table { display: block; overflow-x: auto; }
+.prose .task-list-item { list-style: none; }
+.prose .task-list-item input { margin: 0 0.5em 0 -1.4em; accent-color: var(--accent); }
+.prose pre.mermaid {
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px; margin: 1.7em 0; overflow-x: auto; text-align: center; color: var(--muted);
+  font-family: var(--font-mono); font-size: 13px;
+}

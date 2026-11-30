@@ -76,6 +76,8 @@ export interface Content {
   education: { school: string; degree: string; period: string };
   /** future long-form content; empty for now, shape reserved */
   blogs: unknown[];
+  /** the markdown blog (src/posts/*.md) - nav link target and its title/description */
+  blog: { url: string; title: string; description: string };
   contact: { email: string; github: string; linkedin: string };
   resumeUrl: string;
 }

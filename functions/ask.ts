@@ -31,6 +31,11 @@ const SOURCE_CHARS = 4500; // per-file budget for read_source
 // Round 1 investigates (and returns a file tree); round 2 reads the files that
 // tree revealed. Three upstream calls, hard stop - an assistant, not an agent.
 const MAX_TOOL_ROUNDS = 2;
+// Rounds are capped, but one round can name any number of calls. Each
+// investigate_project is 5 GitHub fetches, so without this a single injected
+// "read all of these" runs into the Worker subrequest limit mid-answer.
+const MAX_CALLS_PER_ROUND = 4;
+const MAX_BODY_BYTES = 4096; // a 500-char question in JSON never needs more
 const TREE_FILES = 200; // how much of the file tree the model gets to see
 /** Vendored, generated and binary paths crowd out the files that answer a
  *  question about how something works. */
@@ -596,6 +601,14 @@ async function pumpUpstream(
 
 /* ------------------------------------------------------------- handler ---- */
 
+/** Who the daily counter is keyed on. IPv6 is keyed on its /64: one host is
+ *  routinely handed a whole /64, and per-address keys would give it billions of
+ *  fresh quotas. */
+function clientKey(request: Request): string {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") + "::/64" : ip;
+}
+
 /** Questions this IP has left today. The askbar's counter is otherwise pure
  *  localStorage, which a visitor can clear to "reset" it; the server has always
  *  been the real gate, and this is what lets the number come from the gate. */
@@ -603,8 +616,7 @@ async function remainingFor(env: Env, request: Request): Promise<number> {
   const kv = env.RATE;
   if (!kv) return PER_IP_DAILY; // unbound KV = untracked, same as the POST path
   const day = new Date().toISOString().slice(0, 10);
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const n = Number((await kv.get(`ip:${ip}:${day}`).catch(() => null)) || 0);
+  const n = Number((await kv.get(`ip:${clientKey(request)}:${day}`).catch(() => null)) || 0);
   return Math.max(0, PER_IP_DAILY - n);
 }
 
@@ -619,10 +631,13 @@ export const onRequestPost = async (ctx: {
   env: Env;
   waitUntil: (p: Promise<unknown>) => void;
 }): Promise<Response> => {
+  if (Number(ctx.request.headers.get("content-length") || 0) > MAX_BODY_BYTES)
+    return new Response("question too long", { status: 413 });
   let question = "";
   try {
     const body = (await ctx.request.json()) as { question?: string };
-    question = (body.question ?? "").toString().slice(0, 500).trim();
+    // the question is fenced in """ below - a visitor must not be able to close it
+    question = (body.question ?? "").toString().slice(0, 500).replace(/"{3,}/g, '"').trim();
   } catch {
     /* ignore malformed body */
   }
@@ -635,8 +650,7 @@ export const onRequestPost = async (ctx: {
   const kv = ctx.env.RATE;
   if (kv) {
     const day = new Date().toISOString().slice(0, 10);
-    const ip = ctx.request.headers.get("cf-connecting-ip") || "unknown";
-    const ipKey = `ip:${ip}:${day}`;
+    const ipKey = `ip:${clientKey(ctx.request)}:${day}`;
     const gKey = `global:${day}`;
     const [ipN, gN] = await Promise.all([kv.get(ipKey), kv.get(gKey)]);
     if (Number(ipN || 0) >= PER_IP_DAILY || Number(gN || 0) >= GLOBAL_DAILY)
@@ -727,7 +741,7 @@ export const onRequestPost = async (ctx: {
           // those is an unbounded agent loop. The cap is enforced here, not by
           // whether the request happened to carry a tools array.
           const spent = toolRounds >= MAX_TOOL_ROUNDS;
-          const calls = spent ? [] : round.calls.filter((c) => c?.name);
+          const calls = spent ? [] : round.calls.filter((c) => c?.name).slice(0, MAX_CALLS_PER_ROUND);
           if (!calls.length) break;
 
           const results: string[] = [];

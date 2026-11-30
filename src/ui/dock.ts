@@ -1,5 +1,6 @@
 import { bus } from "../bus";
 import { openSection, type Section } from "./stream";
+import { content } from "../data";
 
 const SECTIONS: { sec: Section; label: string }[] = [
   { sec: "about", label: "About" },
@@ -31,8 +32,10 @@ export function initDock(): void {
   dock.setAttribute("role", "tablist");
   dock.innerHTML = SECTIONS.map(
     (s) => `<div class="pill" role="tab" tabindex="0" aria-selected="false" data-sec="${s.sec}">${s.label}</div>`,
-  ).join("");
-  const pills = dock.querySelectorAll<HTMLElement>(".pill");
+  ).join("") +
+    // the blog is its own set of static pages, so this one is a plain link, not a tab
+    `<a class="pill" href="${content.blog.url}">${content.blog.title}</a>`;
+  const pills = dock.querySelectorAll<HTMLElement>(".pill[data-sec]");
   pills.forEach((p) => {
     p.onclick = () => openSection(p.dataset.sec as Section);
     p.onkeydown = (e) => {

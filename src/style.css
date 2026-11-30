@@ -323,6 +323,7 @@ h1 .ch {
   display: flex; align-items: center; user-select: none; white-space: nowrap;
   transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
 }
+a.pill { text-decoration: none; }
 .pill:hover { color: var(--text); border-color: rgba(124, 196, 196, 0.35); background: rgba(28, 32, 42, 0.85); transform: translateY(-2px); }
 .pill:active { transform: translateY(0) scale(0.96); }
 /* current section: filled, not a dot */

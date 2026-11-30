@@ -41,6 +41,7 @@ const c = content as unknown as Dict & {
   achievements: { title: string; detail: string }[];
   education: { school: string; degree: string; period: string };
   contact: { email: string; github: string; linkedin: string };
+  blog: { url: string; title: string };
   resumeUrl: string;
 };
 
@@ -78,6 +79,7 @@ function meta(): string {
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="theme-color" content="#050507" />`,
+    `<link rel="alternate" type="application/rss+xml" title="${esc(c.name)} \u00b7 ${esc(c.blog.title)}" href="/rss.xml" />`,
     `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, "\\u003c")}</script>`,
   ].join("\n    ");
 }
@@ -101,7 +103,8 @@ function statics(): string {
   s.push(`<main id="static">`);
   s.push(`<header><h1>${esc(c.name)}</h1>`);
   s.push(`<p class="s-role">${esc(c.role)}</p>`);
-  s.push(`<p class="s-cred">${esc(c.credentials)} · ${esc(c.focus)}</p></header>`);
+  s.push(`<p class="s-cred">${esc(c.credentials)} · ${esc(c.focus)}</p>`);
+  s.push(`<p><a href="${esc(c.blog.url)}">${esc(c.blog.title)}</a></p></header>`);
 
   s.push(`<section><h2>About</h2><p>${esc(c.about.bio)}</p>`);
   s.push(`<p>${c.about.facts.map(esc).join(" · ")}</p>`);
