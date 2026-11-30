@@ -7,14 +7,14 @@
   --color-bg-2: #101024;
   --color-text: #eceef2;
   --color-muted: #9aa0ab;
-  --color-faint: #5f636e;
+  --color-faint: #8a8f99;
   --color-accent-light: #a7dede;
   --color-accent: #7cc4c4;
   --color-accent-deep: #4f9a9a;
   --color-indigo: #9a95e0;
   --color-indigo-deep: #4a4790;
   --font-display: "Geist Variable", system-ui, sans-serif;
-  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-body: "Geist Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
@@ -23,7 +23,7 @@
   --bg-1: #0b0c0e;
   --text: #eceef2;
   --muted: #9aa0ab;
-  --faint: #5f636e;
+  --faint: #8a8f99; /* 6.0:1 on the background; was 3.3:1 */
   --accent: #7cc4c4;
   --accent-light: #a7dede;
   --accent-deep: #4f9a9a;
@@ -36,7 +36,9 @@
   --fill: #008080; /* button hover fill: plain CSS teal - white text on it is 4.8:1 */
   --fill-text: #ffffff;
   --font-display: "Geist Variable", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter Variable", system-ui, -apple-system, sans-serif;
+  /* Geist for all UI; JetBrains Mono only on terminal elements (prompt,
+     helper, typed questions, the trace log, command tags, code) */
+  --font-body: "Geist Variable", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -167,8 +169,8 @@ h1 {
 .tl-ok .tl-dot { background: var(--accent-deep); }
 .tl-fail .tl-dot { background: #9a5b5b; }
 .tl-fail .tl-label { color: var(--faint); }
-/* once the answer starts landing, the whole thread recedes */
-.msg-trace.done { opacity: 0.55; }
+/* once the answer starts landing, the whole thread recedes - by colour, not
+   opacity, so its text keeps 4.5:1 */
 .msg-trace.done .tl-label { color: var(--faint); }
 .msg-a { color: var(--muted); line-height: 1.72; font-size: 16px; white-space: pre-wrap; max-width: 100%; }
 .msg-a b { font-weight: 600; color: var(--accent-light); }
@@ -181,7 +183,7 @@ h1 {
   font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--text);
 }
 .msg-a .msg-pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
-.msg-err { color: var(--faint); font-family: var(--font-mono); font-size: 12.5px; }
+.msg-err { color: var(--faint); font-family: var(--font-body); font-size: 12.5px; }
 /* "sources consulted" footer under an answer - grounding, visibly */
 .msg-src { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--faint); letter-spacing: 0.02em; }
 .msg-err a { color: var(--accent-light); }
@@ -276,7 +278,7 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 
 /* ---- section content (inside stream entries) ---- */
 .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-.facts span { font-family: var(--font-mono); font-size: 13px; color: var(--text); background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; }
+.facts span { font-family: var(--font-body); font-size: 13px; color: var(--text); background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; }
 .proj { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 13px 12px; border-radius: 11px; cursor: pointer; transition: background 0.2s, border-color 0.2s; border: 1px solid transparent; }
 .proj:hover { background: rgba(255, 255, 255, 0.035); border-color: var(--border); }
 .proj .chev { color: var(--faint); font-size: 12px; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -286,11 +288,11 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 .proj .pdetail p { font-size: 14.5px; color: var(--muted); line-height: 1.6; margin: 0; padding-left: 52px; } /* pico 38 + gap 14 - lines up with the title */
 .proj.open .pdetail > div > p { padding-bottom: 4px; }
 .proj.open .pdetail { grid-template-rows: 1fr; }
-.proj .pico { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); font-family: var(--font-mono); color: var(--accent-light); }
+.proj .pico { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); font-family: var(--font-body); color: var(--accent-light); }
 .proj .pt { flex: 1; }
 .proj .pt b { font-weight: 600; font-size: 16px; }
-.proj .pt small { display: block; color: var(--muted); font-family: var(--font-mono); font-size: 13px; margin-top: 3px; }
-.badge { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; }
+.proj .pt small { display: block; color: var(--muted); font-family: var(--font-body); font-size: 13px; margin-top: 3px; }
+.badge { font-family: var(--font-body); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; }
 .journey { position: relative; margin-top: 20px; padding-left: 26px; }
 .journey::before {
   content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px;
@@ -307,8 +309,8 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
   transform: rotate(90deg); text-shadow: 0 0 8px rgba(124, 196, 196, 0.6);
 }
 .exp b { font-size: 16px; }
-.exp .org { color: var(--accent-light); font-family: var(--font-mono); font-size: 14px; }
-.exp .per { color: var(--faint); font-family: var(--font-mono); font-size: 12px; float: right; }
+.exp .org { color: var(--accent-light); font-family: var(--font-body); font-size: 14px; }
+.exp .per { color: var(--faint); font-family: var(--font-body); font-size: 12px; float: right; }
 .exp p { margin-top: 6px; font-size: 15px; }
 /* evidence bullets - About's results row and each role's points */
 /* Tailwind preflight clears list-style, and these lists want their markers */
@@ -317,9 +319,9 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 .proof li::marker, .pts li::marker { color: var(--accent-deep); }
 .proof li b { color: var(--text); font-weight: 600; }
 .skgroup { margin-top: 20px; }
-.skgroup h4 { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+.skgroup h4 { font-family: var(--font-body); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 9px; }
-.chip { font-family: var(--font-mono); font-size: 13.5px; color: var(--text); background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; }
+.chip { font-family: var(--font-body); font-size: 13.5px; color: var(--text); background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; }
 .ping { font-family: var(--font-mono); font-size: 14.5px; line-height: 1.9; margin-top: 6px; color: var(--muted); }
 .ping .ok { color: var(--accent-light); }
 .ping .cmd { color: var(--text); }
@@ -327,7 +329,7 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 .contact-links { display: flex; gap: 10px; margin-top: 18px; opacity: 0; transform: translateY(8px); transition: 0.5s 0.2s; }
 .contact-links.on { opacity: 1; transform: none; }
 .contact-links { margin-left: -8px; gap: 6px; }
-.contact-links a { font-family: var(--font-mono); font-size: 14px; color: var(--text); text-decoration: none; border-radius: 6px; padding: 4px 8px; transition: color 0.35s ease-out; }
+.contact-links a { font-family: var(--font-body); font-size: 14px; color: var(--text); text-decoration: none; border-radius: 6px; padding: 4px 8px; transition: color 0.35s ease-out; }
 .contact-links a:hover { color: var(--fill-text); }
 
 /* blog posts read inline: the static page's own <article>, restyled for the stream */
@@ -356,12 +358,12 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 .post-body :is(th, td) { padding: 6px 12px; border-bottom: 1px solid var(--border); }
 .post-body th { color: var(--text); border-bottom-color: var(--border-hi); }
 .post-body img { display: block; max-width: 100%; height: auto; margin-top: 14px; border-radius: 10px; }
-.post-link { display: inline-block; margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--accent-light); text-decoration: none; }
+.post-link { display: inline-block; margin-top: 16px; font-family: var(--font-body); font-size: 13px; color: var(--accent-light); text-decoration: none; }
 
 /* ---- toast (rate limit etc) ---- */
 .toast {
   position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 20;
-  font-family: var(--font-mono); font-size: 12px; color: var(--text);
+  font-family: var(--font-body); font-size: 12px; color: var(--text);
   background: rgba(20, 22, 30, 0.92); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px;
   box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.7);
   animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
