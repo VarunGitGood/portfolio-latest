@@ -66,6 +66,8 @@ export interface Content {
   role: string;
   credentials: string;
   focus: string;
+  /** the one sentence under the name on the landing; about.proof[0] is the line after it */
+  intro: string;
   /** onboarding chips under the askbar - short label, full question sent on click */
   suggestedQuestions: { label: string; question: string }[];
   about: { bio: string; facts: string[]; proof: string[]; games?: string[] };

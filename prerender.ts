@@ -26,6 +26,7 @@ const c = content as unknown as Dict & {
   role: string;
   credentials: string;
   focus: string;
+  intro: string;
   about: { bio: string; facts: string[]; proof: string[] };
   projects: {
     id: string;
@@ -91,9 +92,9 @@ function hero(): string {
     `<h1><span id="name">${esc(c.name)}</span></h1>\n` +
     `        <span class="esc-hint">esc</span>\n` +
     `        <div class="ident" id="ident">\n` +
-    (role ? `          <p class="ident-role">${esc(role)}</p>\n` : "") +
-    `          <p class="ident-cred">${esc(c.credentials)}</p>\n` +
-    `          <p class="ident-focus">${esc(c.focus)}</p>\n` +
+    `          <p class="ident-intro">${esc(c.intro)}</p>\n` +
+    // the first proof line is the landing's; reorder about.proof to change it
+    `          <p class="ident-proof">${esc(c.about.proof[0])}</p>\n` +
     `        </div>`
   );
 }

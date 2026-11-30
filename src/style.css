@@ -93,38 +93,20 @@ body {
 }
 .frame.docked .hero:hover .esc-hint { opacity: 1; transform: none; }
 h1 {
-  font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; font-size: clamp(46px, 7.5vw, 88px); line-height: 1;
-  background: linear-gradient(180deg, #f4f5f8, #cfd2da); -webkit-background-clip: text; background-clip: text; color: transparent; text-wrap: balance;
+  /* solid colour, no gradient fill */
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -0.035em; font-size: clamp(38px, 9vw, 48px); line-height: 1.05;
+  color: var(--text); text-wrap: balance;
   /* no font-size transition: the size change shifts the flow layout under the
      bar while stream.ts FLIPs it, and the bar would land then drift */
   transition: filter 0.25s ease;
 }
 .frame.docked h1 { font-size: 21px; letter-spacing: -0.01em; }
-/* per-letter spans (boot materialize) - gradient per span, same vertical ramp */
-h1 .ch {
-  display: inline-block; opacity: 0;
-  background: linear-gradient(180deg, #f4f5f8, #cfd2da); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
 @keyframes blink { 50% { opacity: 0; } }
-/* Identity stack under the name: what he is, where/with what, what he works on.
-   Static - no typing, no rotation. A recruiter reads all three in one glance,
-   and the text is prerendered into index.html rather than painted in by JS. */
-.ident { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; max-width: 100%; }
-.ident-role {
-  font-family: var(--font-body); font-weight: 500; font-size: clamp(15px, 2.4vw, 19px);
-  color: var(--text); letter-spacing: -0.01em;
-}
-.ident-cred { font-family: var(--font-mono); font-size: clamp(11px, 1.8vw, 13.5px); color: var(--muted); }
-.ident-focus {
-  font-family: var(--font-mono); font-size: clamp(10.5px, 1.7vw, 12.5px); color: var(--accent-light);
-  letter-spacing: 0.04em; padding-top: 12px; position: relative;
-}
-/* short hairline separating the positioning from the focus line */
-.ident-focus::before {
-  content: ""; position: absolute; top: 0; left: 0;
-  width: 48px; height: 1px;
-  background: linear-gradient(90deg, rgba(124, 196, 196, 0.5), transparent);
-}
+/* Under the name: one sentence of what he does, one line of proof. Static,
+   prerendered from content.json (intro, about.proof[0]) - read in one glance. */
+.ident { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 100%; }
+.ident-intro { font-size: 18px; line-height: 1.55; color: var(--text); letter-spacing: -0.005em; }
+.ident-proof { font-size: 15px; line-height: 1.55; color: var(--muted); }
 
 /* ---- the stream: one scroll surface for sections + chat ---- */
 .stream {
