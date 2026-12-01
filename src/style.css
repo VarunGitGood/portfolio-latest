@@ -278,8 +278,8 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 
 /* sections: text links top-right of the page, and of the docked layout */
 .dock { position: absolute; top: 26px; right: var(--pad); z-index: 9; display: flex; gap: 2px; margin-right: -8px; }
-/* the current section reads as current without a box: full text colour, teal underline */
-.navlink.active { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
+/* the current section: a muted teal fill, the hover fill at low strength */
+.navlink.active { color: var(--text); background: rgba(0, 128, 128, 0.4); }
 
 /* ---- section content (inside stream entries) ---- */
 .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
