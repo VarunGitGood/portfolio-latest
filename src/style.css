@@ -33,8 +33,6 @@
   --glass-hi: rgba(255, 255, 255, 0.08);
   --border: rgba(255, 255, 255, 0.09);
   --border-hi: rgba(255, 255, 255, 0.18);
-  --fill: #008080; /* button hover fill: plain CSS teal - white text on it is 4.8:1 */
-  --fill-text: #ffffff;
   --font-display: "Space Grotesk Variable", system-ui, -apple-system, sans-serif;
   /* Space Grotesk for all UI; Space Mono only on terminal elements (prompt,
      helper, typed questions, the trace log, command tags, code) */
@@ -207,7 +205,7 @@ h1 {
   border-radius: 6px; padding: 3px 8px;
   transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
-.msg-ev a:hover { color: var(--accent-light); border-color: rgba(124, 196, 196, 0.45); background: rgba(124, 196, 196, 0.14); }
+.msg-ev a:hover { color: var(--accent-light); border-color: rgba(124, 196, 196, 0.45); }
 
 /* ---- ask bar: a terminal prompt. Solid 1px border, no glass, no glow ---- */
 .askbar {
@@ -242,26 +240,17 @@ h1 {
 .frame.docked .ask-help { margin-top: -6px; }
 
 /* ---- text links: no pills anywhere ----
-   Plain text at rest. On hover a teal fill springs out from the centre
-   (gentle overshoot, ~450ms) and the label goes white. The fill is a ::before
-   so it scales without touching the box. The links carry 8px of side padding
-   for the fill, and their rows pull back by the same 8px so the text itself
-   lines up with the column. Reduced motion drops the transition and leaves
-   the colour change. */
+   Plain text at rest; hover and the current tab only recolour the text teal.
+   The links keep 8px of side padding as a hit area, and their rows pull back
+   by the same 8px so the text itself lines up with the column. */
 .navlink, .sq {
   font: inherit; font-family: var(--font-body); font-size: 14px; line-height: 1.4; color: var(--muted);
   background: none; border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap;
   transition: color 0.35s ease-out;
 }
-.navlink:hover, .sq:hover, .contact-links a:hover, .plink:hover { color: var(--fill-text); }
-.navlink, .sq, .contact-links a, .plink { position: relative; isolation: isolate; overflow: hidden; }
-.navlink::before, .sq::before, .contact-links a::before, .plink::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fill);
-  opacity: 0; transform: scale(0.5);
-  transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.28s ease-out;
-}
-.navlink:hover::before, .sq:hover::before, .contact-links a:hover::before, .plink:hover::before { opacity: 1; transform: none; }
-/* project links: same fill, sized down; the row pulls back by the 6px padding so the text aligns */
+.navlink:hover, .contact-links a:hover, .plink:hover { color: var(--accent-light); }
+/* suggestions stay plain text on hover */
+/* project links: same treatment, sized down; the row pulls back by the 6px padding so the text aligns */
 .plinks { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0 0 -6px; }
 .plink { font-size: 13px; line-height: 1.4; color: var(--muted); text-decoration: none; border-radius: 6px; padding: 2px 6px; white-space: nowrap; transition: color 0.35s ease-out; }
 
@@ -281,14 +270,16 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 
 /* sections: text links top-right of the page, and of the docked layout */
 .dock { position: absolute; top: 26px; right: var(--pad); z-index: 9; display: flex; gap: 2px; margin-right: -8px; }
-/* the current section: a muted teal fill, the hover fill at low strength */
-.navlink.active { color: var(--text); background: rgba(0, 128, 128, 0.4); }
+/* the current section: its label in teal, the same highlight as hover */
+.navlink.active { color: var(--accent-light); }
 
 /* ---- section content (inside stream entries) ---- */
 .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .facts span { font-family: var(--font-body); font-size: 13px; color: var(--text); background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; }
 .proj { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 13px 12px; border-radius: 11px; cursor: pointer; transition: background 0.2s, border-color 0.2s; border: 1px solid transparent; }
-.proj:hover { background: rgba(255, 255, 255, 0.035); border-color: var(--border); }
+/* hover highlights the title text; the row itself never fills */
+.proj .pt b { transition: color 0.25s ease-out; }
+.proj:hover .pt b { color: var(--accent-light); }
 .proj .chev { color: var(--faint); font-size: 12px; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 .proj.open .chev { transform: rotate(90deg); color: var(--accent); }
 .proj .pdetail { flex-basis: 100%; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -338,7 +329,6 @@ html:has(.frame.docked) .work, html.no-js .work { display: none; }
 .contact-links.on { opacity: 1; transform: none; }
 .contact-links { margin-left: -8px; gap: 6px; }
 .contact-links a { font-family: var(--font-body); font-size: 14px; color: var(--text); text-decoration: none; border-radius: 6px; padding: 4px 8px; transition: color 0.35s ease-out; }
-.contact-links a:hover { color: var(--fill-text); }
 
 /* blog posts read inline: the static page's own <article>, restyled for the stream */
 .post .pdetail p { padding-left: 0; }
@@ -449,9 +439,9 @@ html.no-js #static a { color: var(--accent-light); }
 /* touch: there is no pointer to leave, so a lift state sticks after the tap */
 @media (hover: none) {
   * { -webkit-tap-highlight-color: transparent; }
-  /* a tapped link would stay filled */
-  .navlink:hover::before, .sq:hover::before, .contact-links a:hover::before, .plink:hover::before { opacity: 0; transform: scale(0.5); }
-  .navlink:hover, .sq:hover, .plink:hover { color: var(--muted); }
-  .navlink.active:hover { color: var(--text); }
-  .proj:hover { background: none; border-color: transparent; }
+  /* a tapped link would stay highlighted */
+  .navlink:hover, .plink:hover { color: var(--muted); }
+  .contact-links a:hover { color: var(--text); }
+  .navlink.active:hover { color: var(--accent-light); }
+  .proj:hover .pt b { color: inherit; }
 }
