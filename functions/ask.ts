@@ -605,12 +605,13 @@ type ToolCall = { id: string; name: string; args: string };
 async function pumpUpstream(
   body: ReadableStream<Uint8Array>,
   onContent: (t: string) => Promise<void>,
-): Promise<{ text: string; calls: ToolCall[] }> {
+): Promise<{ text: string; calls: ToolCall[]; out: number }> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   const calls: ToolCall[] = [];
   let text = "";
   let buf = "";
+  let out = 0; // completion tokens, from the usage chunk OpenRouter sends last
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -621,7 +622,7 @@ async function pumpUpstream(
       const t = line.trim();
       if (!t.startsWith("data:")) continue;
       const data = t.slice(5).trim();
-      if (data === "[DONE]") return { text, calls };
+      if (data === "[DONE]") return { text, calls, out };
       let json: any;
       try {
         json = JSON.parse(data);
@@ -632,8 +633,9 @@ async function pumpUpstream(
       // this the visitor just gets an empty answer and nothing is logged.
       if (json.error) {
         console.error("openrouter stream", JSON.stringify(json.error).slice(0, 300));
-        return { text, calls };
+        return { text, calls, out };
       }
+      if (json.usage?.completion_tokens) out = json.usage.completion_tokens;
       const delta = json.choices?.[0]?.delta;
       if (delta?.content) {
         text += delta.content;
@@ -648,7 +650,7 @@ async function pumpUpstream(
       }
     }
   }
-  return { text, calls };
+  return { text, calls, out };
 }
 
 /* ------------------------------------------------------------- handler ---- */
@@ -683,6 +685,7 @@ export const onRequestPost = async (ctx: {
   env: Env;
   waitUntil: (p: Promise<unknown>) => void;
 }): Promise<Response> => {
+  const started = Date.now();
   if (Number(ctx.request.headers.get("content-length") || 0) > MAX_BODY_BYTES)
     return new Response("question too long", { status: 413 });
   let question = "";
@@ -740,6 +743,7 @@ export const onRequestPost = async (ctx: {
       body: JSON.stringify({
         model,
         stream: true,
+        usage: { include: true }, // token counts for the decision trace's last line
         temperature: 0.3,
         max_tokens: 3600, // room to quote real source and still finish the thought
         messages: msgs,
@@ -777,9 +781,20 @@ export const onRequestPost = async (ctx: {
     cites.push(c);
   };
 
+  // The decision trace: plain lines between the fetch nodes saying what the
+  // agent had, what it chose each round, and what the answer cost. All of it is
+  // read off the loop below - the model's own words never feed these lines.
+  const note = (m: string) => send({ t: "step", id: 0, m, state: "note" });
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
   ctx.waitUntil(
     (async () => {
       try {
+        await note(
+          `context: profile, ${plural(content.projects.length, "project")}` +
+            (posts.length ? `, ${plural(posts.length, "blog post")}` : ""),
+        );
+        let outTokens = 0;
         let msgs = messages;
         let upstream: Response = first;
         let toolRounds = 0;
@@ -790,6 +805,7 @@ export const onRequestPost = async (ctx: {
         for (;;) {
           const round = await pumpUpstream(upstream.body!, sendTok);
           answer = round.text;
+          outTokens += round.out;
           // The last call is made with no tools bound, but a model can emit
           // tool_calls anyway once the history contains them - and honouring
           // those is an unbounded agent loop. The cap is enforced here, not by
@@ -797,6 +813,7 @@ export const onRequestPost = async (ctx: {
           const spent = toolRounds >= MAX_TOOL_ROUNDS;
           const calls = spent ? [] : round.calls.filter((c) => c?.name).slice(0, MAX_CALLS_PER_ROUND);
           if (!calls.length) break;
+          await note(`round ${toolRounds + 1}: ${calls.length === 1 ? "chose" : `chose ${calls.length} tools:`} ${calls.map((c) => c.name).join(", ")}`);
 
           const results: string[] = [];
           for (const c of calls) {
@@ -877,6 +894,16 @@ export const onRequestPost = async (ctx: {
           console.error("unverified code blocks", bad.join(","), answer.slice(0, 200));
           await send({ t: "unverified", blocks: bad });
         }
+        if (tokens)
+          await note(
+            [
+              toolRounds ? `answered after ${plural(toolRounds, "tool round")}` : "answered from the profile, no tools needed",
+              `${((Date.now() - started) / 1000).toFixed(1)}s`,
+              outTokens ? `${outTokens} tokens` : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          );
         // what the answer was actually allowed to read, as links
         if (cites.length) await send({ t: "cite", items: cites });
         // upstream can 200 and then die mid-stream (provider timeout / rate limit);

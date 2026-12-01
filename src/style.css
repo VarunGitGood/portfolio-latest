@@ -162,6 +162,8 @@ h1 {
 .tl-meta { color: var(--faint); font-size: 10px; }
 /* the group header sits above the first node, indented to the label column */
 .tl-head { padding-left: 14px; color: var(--accent-light); font-size: 11.5px; }
+/* decision-trace lines: plain gray text between the fetch nodes */
+.tl-note { padding-left: 14px; color: var(--faint); }
 /* in flight */
 .tl-run .tl-label { color: var(--accent-light); }
 .tl-run .tl-dot { background: var(--accent); animation: tlPulse 1s ease-in-out infinite; }

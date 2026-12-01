@@ -196,7 +196,13 @@ export function initChat(): void {
     // lands, so the visitor watches the same work the model is waiting on
     const nodes = new Map<number, HTMLElement>();
     const onStep = (e: StepEvent) => {
-      if (e.state === "head") {
+      if (e.state === "note") {
+        // the decision trace: what it had, what it chose, what the answer took
+        const n = document.createElement("div");
+        n.className = "tl tl-note";
+        n.textContent = e.m || "";
+        trace.appendChild(n);
+      } else if (e.state === "head") {
         const head = document.createElement("div");
         head.className = "tl tl-head";
         head.textContent = e.m || "";

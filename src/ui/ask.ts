@@ -9,7 +9,7 @@ export class AskError extends Error {
 export interface StepEvent {
   id: number;
   m?: string;
-  state: "head" | "run" | "ok" | "fail";
+  state: "head" | "note" | "run" | "ok" | "fail";
   detail?: string;
   ms?: number;
 }
