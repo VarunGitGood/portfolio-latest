@@ -110,7 +110,7 @@ export function initChat(): void {
   // the quota is helper text under the bar, and only once there is a quota to speak of
   const refreshHelp = () => {
     if (used() > 0)
-      help.textContent = `${remaining()} of ${LIMIT} questions left today · answered by a tool-calling model on the edge`;
+      help.textContent = `${remaining()} of ${LIMIT} questions left today · answered by Mistral Small`;
   };
 
   // suggested questions - onboarding for visitors who don't know what to ask;
