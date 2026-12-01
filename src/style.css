@@ -78,7 +78,8 @@ body {
 .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .frame.docked .hero { flex-direction: row; align-items: center; gap: 12px; cursor: pointer; align-self: flex-start; }
 .frame.docked .hero:hover h1 { filter: brightness(1.3); }
-.frame.docked .ident { opacity: 0; position: absolute; pointer-events: none; transition: opacity 0.15s ease; }
+/* hidden at once: a fade would show it for 150ms jumped to the top, since it is already out of flow */
+.frame.docked .ident { visibility: hidden; position: absolute; pointer-events: none; }
 /* back affordance: the docked name is clickable, so say so */
 .hero .back { display: none; }
 .frame.docked .hero .back {
@@ -104,8 +105,8 @@ h1 {
 }
 .frame.docked h1 { font-size: 21px; letter-spacing: -0.01em; }
 @keyframes blink { 50% { opacity: 0; } }
-/* Under the name: one sentence of what he does, one line of proof. Static,
-   prerendered from content.json (intro, about.proof[0]) - read in one glance. */
+/* Under the name: a short intro, then the role. Static,
+   prerendered from content.json (intro, role) - read in one glance. */
 .ident { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 100%; }
 .ident-intro { font-size: 18px; line-height: 1.55; color: var(--text); letter-spacing: -0.005em; }
 .ident-role { font-size: 15px; line-height: 1.55; color: var(--muted); }
