@@ -67,8 +67,9 @@ body {
    FLIPs it so the move reads as a glide. */
 :root { --pad: clamp(20px, 7vw, 112px); }
 #stage { position: relative; z-index: 6; padding: 0 var(--pad); }
+/* column: 40% of the screen, never under the old 636px (60ch of Geist 16px), capped at 820px */
 .frame {
-  max-width: 60ch; min-height: 100vh; min-height: 100svh;
+  max-width: clamp(636px, 40vw, 820px); min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column; padding: clamp(96px, 24vh, 220px) 0 64px;
 }
 .frame.docked {
@@ -97,7 +98,7 @@ body {
 .frame.docked .hero:hover .esc-hint { opacity: 1; transform: none; }
 h1 {
   /* solid colour, no gradient fill */
-  font-family: var(--font-display); font-weight: 600; letter-spacing: -0.035em; font-size: clamp(38px, 9vw, 48px); line-height: 1.05;
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -0.035em; font-size: clamp(38px, 1.8vw + 32px, 66px); line-height: 1.05;
   color: var(--text); text-wrap: balance;
   /* no font-size transition: the size change shifts the flow layout under the
      bar while stream.ts FLIPs it, and the bar would land then drift */
@@ -108,8 +109,8 @@ h1 {
 /* Under the name: a short intro, then the role. Static,
    prerendered from content.json (intro, role) - read in one glance. */
 .ident { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 100%; }
-.ident-intro { font-size: 18px; line-height: 1.55; color: var(--text); letter-spacing: -0.005em; }
-.ident-role { font-size: 15px; line-height: 1.55; color: var(--muted); }
+.ident-intro { font-size: clamp(18px, 0.6vw + 10px, 21px); line-height: 1.55; color: var(--text); letter-spacing: -0.005em; }
+.ident-role { font-size: clamp(15px, 0.9vw, 17px); line-height: 1.55; color: var(--muted); }
 
 /* ---- the stream: one scroll surface for sections + chat ---- */
 .stream {
@@ -217,11 +218,11 @@ h1 {
 /* the border breathes while the assistant thinks/streams */
 .askbar.busy { animation: askBusy 1.6s ease-in-out infinite; }
 @keyframes askBusy { 50% { border-color: rgba(124, 196, 196, 0.55); } }
-.askbar .prompt { font-family: var(--font-mono); font-size: 15px; color: var(--accent); white-space: nowrap; }
+.askbar .prompt { font-family: var(--font-mono); font-size: clamp(15px, 0.9vw, 17px); color: var(--accent); white-space: nowrap; }
 .askbar .field { position: relative; flex: 1; min-width: 0; display: flex; }
 .askbar input {
   flex: 1; min-width: 0; background: none; border: none; outline: none;
-  color: var(--text); caret-color: var(--accent); font-family: var(--font-mono); font-size: 16px;
+  color: var(--text); caret-color: var(--accent); font-family: var(--font-mono); font-size: clamp(16px, 0.95vw, 18px);
 }
 .askbar input::placeholder { color: var(--faint); }
 .askbar input:disabled { opacity: 0.5; }
@@ -229,7 +230,7 @@ h1 {
    hint indented past it. On focus the native (teal) caret takes the same spot. */
 .askbar .caret {
   position: absolute; left: 0; top: 50%; width: 0.6em; height: 1.2em; transform: translateY(-50%);
-  font-size: 16px; background: var(--accent); pointer-events: none; animation: blink 1.05s steps(1) infinite;
+  font-size: clamp(16px, 0.95vw, 18px); background: var(--accent); pointer-events: none; animation: blink 1.05s steps(1) infinite;
 }
 .askbar input:placeholder-shown:not(:focus) { text-indent: 1.4ch; }
 .askbar:focus-within .caret, .askbar.busy .caret, .askbar .field:has(input:not(:placeholder-shown)) .caret { display: none; }
