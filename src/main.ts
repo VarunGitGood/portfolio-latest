@@ -10,6 +10,8 @@ import { initStream } from "./ui/stream";
 initStream();
 initDock();
 initChat();
+// dev server only: a live font-pairing dropdown (never in a build)
+if (import.meta.env.DEV) void import("./dev/fontPicker");
 // The text is already in the served HTML and paints first. The GL field is
 // decoration: start it once the browser is idle after that first paint, and
 // let it fade in rather than hold anything back.
