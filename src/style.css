@@ -56,8 +56,8 @@ body {
 
 /* starts after first paint (main.ts) and fades in over content that is already there */
 #bg { position: fixed; inset: 0; z-index: 1; display: block; opacity: 0; transition: opacity 1.2s ease; }
-/* the smoke is texture, not a light source: at 32% it stays behind the text */
-#bg.on { opacity: 0.32; }
+/* the smoke is texture, not a light source: at 37% it stays behind the text */
+#bg.on { opacity: 0.37; }
 /* ---- layout -------------------------------------------------------------
    Landing: no container. One left-aligned column, ~60ch, sitting on the page,
    in plain document flow: name, identity, bar, suggestions, tabs.
