@@ -262,6 +262,25 @@ h1 {
 .work-line { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .work-list li:hover { border-color: var(--accent); }
 html:has(.frame.docked) .work, html.no-js .work { display: none; }
+/* auto-hide drawer (work.ts adds .autohide where it fits): up for 4s, then it
+   slides below the bottom edge and leaves its tab behind; hovering the tab
+   brings it back, like an auto-hiding taskbar */
+.work.autohide {
+  position: fixed; left: 0; right: 0; bottom: 0; padding-top: 28px;
+  background: linear-gradient(to bottom, transparent, rgb(11 12 14 / 0.88) 28px);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work.autohide.tucked { transform: translateY(100%); }
+.work-tab { display: none; }
+.work.autohide .work-tab {
+  display: block; position: absolute; left: 50%; bottom: 100%; translate: -50% 0;
+  padding: 10px 28px 8px; background: none; border: 0; cursor: pointer;
+  color: var(--faint); opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease-out, color 0.3s ease-out;
+}
+.work.autohide.tucked .work-tab { opacity: 1; pointer-events: auto; }
+.work-tab:hover, .work-tab:focus-visible { color: var(--accent-light); }
+.work-tab svg { display: block; width: 18px; height: 10px; }
 
 /* suggestions: one muted line of links under the prompt; gone after the first question */
 .sugg { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0 0 -8px; }

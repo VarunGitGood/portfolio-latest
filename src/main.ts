@@ -6,10 +6,12 @@ import { initBackground } from "./bg/engine";
 import { initDock } from "./ui/dock";
 import { initChat } from "./ui/chat";
 import { initStream } from "./ui/stream";
+import { initWork } from "./ui/work";
 
 initStream();
 initDock();
 initChat();
+initWork();
 // dev server only: a live font-pairing dropdown (never in a build)
 if (import.meta.env.DEV) void import("./dev/fontPicker");
 // The text is already in the served HTML and paints first. The GL field is
