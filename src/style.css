@@ -13,9 +13,9 @@
   --color-accent-deep: #4f9a9a;
   --color-indigo: #9a95e0;
   --color-indigo-deep: #4a4790;
-  --font-display: "Geist Variable", system-ui, sans-serif;
-  --font-body: "Geist Variable", system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-body: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, Menlo, monospace;
 }
 
 :root {
@@ -35,11 +35,11 @@
   --border-hi: rgba(255, 255, 255, 0.18);
   --fill: #008080; /* button hover fill: plain CSS teal - white text on it is 4.8:1 */
   --fill-text: #ffffff;
-  --font-display: "Geist Variable", system-ui, -apple-system, sans-serif;
-  /* Geist for all UI; Geist Mono only on terminal elements (prompt,
+  --font-display: "Space Grotesk Variable", system-ui, -apple-system, sans-serif;
+  /* Space Grotesk for all UI; Space Mono only on terminal elements (prompt,
      helper, typed questions, the trace log, command tags, code) */
-  --font-body: "Geist Variable", system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-body: "Space Grotesk Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,7 +67,7 @@ body {
    FLIPs it so the move reads as a glide. */
 :root { --pad: clamp(20px, 7vw, 112px); }
 #stage { position: relative; z-index: 6; padding: 0 var(--pad); }
-/* column: 40% of the screen, never under the old 636px (60ch of Geist 16px), capped at 820px */
+/* column: 40% of the screen, never under the old 636px (60ch) column, capped at 820px */
 .frame {
   max-width: clamp(636px, 40vw, 820px); min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column; padding: clamp(96px, 24vh, 220px) 0 64px;

@@ -9,10 +9,10 @@ const PAIRS: Pair[] = [
   { label: "1 · Geist + JetBrains Mono", display: "Geist", body: "Geist", mono: "JetBrains Mono" },
   { label: "2 · Inter Tight + JetBrains Mono", display: "Inter Tight", body: "Inter Tight", mono: "JetBrains Mono" },
   { label: "3 · IBM Plex Sans + Plex Mono", display: "IBM Plex Sans", body: "IBM Plex Sans", mono: "IBM Plex Mono" },
-  { label: "4 · Geist + Geist Mono (current)", display: "Geist", body: "Geist", mono: "Geist Mono" },
+  { label: "4 · Geist + Geist Mono", display: "Geist", body: "Geist", mono: "Geist Mono" },
   { label: "5 · Instrument Sans + Geist Mono", display: "Instrument Sans", body: "Instrument Sans", mono: "Geist Mono" },
   { label: "6 · Schibsted Grotesk + JetBrains Mono", display: "Schibsted Grotesk", body: "Schibsted Grotesk", mono: "JetBrains Mono" },
-  { label: "7 · Space Grotesk + Space Mono", display: "Space Grotesk", body: "Space Grotesk", mono: "Space Mono" },
+  { label: "7 · Space Grotesk + Space Mono (current)", display: "Space Grotesk", body: "Space Grotesk", mono: "Space Mono" },
   { label: "8 · Bricolage name + Geist", display: "Bricolage Grotesque", body: "Geist", mono: "Geist Mono" },
   { label: "9 · Newsreader name + Geist", display: "Newsreader", body: "Geist", mono: "Geist Mono" },
 ];
@@ -42,7 +42,7 @@ select.innerHTML = PAIRS.map((p, i) => `<option value="${i}">${p.label}</option>
 select.style.cssText =
   "position:fixed;left:12px;bottom:12px;z-index:9999;font:12px/1.4 system-ui,sans-serif;" +
   "color:#eceef2;background:#14161a;border:1px solid #2a2d33;border-radius:6px;padding:6px 8px;";
-const saved = Number(localStorage.getItem(KEY) ?? 3);
+const saved = Number(localStorage.getItem(KEY) ?? 6);
 select.value = String(saved);
 apply(saved);
 select.onchange = () => apply(Number(select.value));
