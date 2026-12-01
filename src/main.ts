@@ -1,6 +1,5 @@
 import "@fontsource-variable/geist";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource-variable/geist-mono";
 import "./style.css";
 
 import { initBackground } from "./bg/engine";

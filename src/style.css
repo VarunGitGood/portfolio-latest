@@ -15,7 +15,7 @@
   --color-indigo-deep: #4a4790;
   --font-display: "Geist Variable", system-ui, sans-serif;
   --font-body: "Geist Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
 }
 
 :root {
@@ -36,10 +36,10 @@
   --fill: #008080; /* button hover fill: plain CSS teal - white text on it is 4.8:1 */
   --fill-text: #ffffff;
   --font-display: "Geist Variable", system-ui, -apple-system, sans-serif;
-  /* Geist for all UI; JetBrains Mono only on terminal elements (prompt,
+  /* Geist for all UI; Geist Mono only on terminal elements (prompt,
      helper, typed questions, the trace log, command tags, code) */
   --font-body: "Geist Variable", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
