@@ -246,25 +246,26 @@ h1 {
   background: none; border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap;
   transition: color 0.35s ease-out;
 }
-.navlink:hover, .sq:hover, .contact-links a:hover { color: var(--fill-text); }
-.navlink, .sq, .contact-links a { position: relative; isolation: isolate; overflow: hidden; }
-.navlink::before, .sq::before, .contact-links a::before {
+.navlink:hover, .sq:hover, .contact-links a:hover, .plink:hover { color: var(--fill-text); }
+.navlink, .sq, .contact-links a, .plink { position: relative; isolation: isolate; overflow: hidden; }
+.navlink::before, .sq::before, .contact-links a::before, .plink::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fill);
   opacity: 0; transform: scale(0.5);
   transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.28s ease-out;
 }
-.navlink:hover::before, .sq:hover::before, .contact-links a:hover::before { opacity: 1; transform: none; }
+.navlink:hover::before, .sq:hover::before, .contact-links a:hover::before, .plink:hover::before { opacity: 1; transform: none; }
+/* project links: same fill, sized down; the row pulls back by the 6px padding so the text aligns */
+.plinks { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0 0 -6px; }
+.plink { font-size: 13px; line-height: 1.4; color: var(--muted); text-decoration: none; border-radius: 6px; padding: 2px 6px; white-space: nowrap; transition: color 0.35s ease-out; }
 
 /* ---- Selected work: a row under the landing's fold ---- */
 .work { position: relative; z-index: 6; padding: 0 var(--pad) 96px; }
 .work h2 { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; }
 .work-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1040px; margin-top: 20px; }
-.work-list a { display: block; height: 100%; padding-top: 16px; border-top: 1px solid #2a2d33; text-decoration: none; transition: border-color 0.35s ease-out; }
+.work-list li { padding-top: 16px; border-top: 1px solid #2a2d33; transition: border-color 0.35s ease-out; }
 .work-title { display: block; font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: -0.01em; color: var(--text); transition: color 0.35s ease-out; }
-.work-title span { color: var(--muted); font-weight: 400; }
 .work-line { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
-.work-list a:hover { border-color: var(--accent); }
-.work-list a:hover .work-title, .work-list a:hover .work-title span { color: var(--accent); }
+.work-list li:hover { border-color: var(--accent); }
 html:has(.frame.docked) .work, html.no-js .work { display: none; }
 
 /* suggestions: one muted line of links under the prompt; gone after the first question */
@@ -442,8 +443,8 @@ html.no-js #static a { color: var(--accent-light); }
 @media (hover: none) {
   * { -webkit-tap-highlight-color: transparent; }
   /* a tapped link would stay filled */
-  .navlink:hover::before, .sq:hover::before, .contact-links a:hover::before { opacity: 0; transform: scale(0.5); }
-  .navlink:hover, .sq:hover { color: var(--muted); }
+  .navlink:hover::before, .sq:hover::before, .contact-links a:hover::before, .plink:hover::before { opacity: 0; transform: scale(0.5); }
+  .navlink:hover, .sq:hover, .plink:hover { color: var(--muted); }
   .navlink.active:hover { color: var(--text); }
   .proj:hover { background: none; border-color: transparent; }
 }

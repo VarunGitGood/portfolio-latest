@@ -84,7 +84,7 @@ function bodyFor(sec: Section): string {
       return content.projects
         .map(
           (p) => `<div class="proj" data-id="${p.id}"><div class="pico">${p.title[0].toUpperCase()}</div>
-          <div class="pt"><b>${p.title}</b><small>${p.blurb}</small></div>
+          <div class="pt"><b>${p.title}</b><small>${p.blurb}</small>${projectLinks(p.links)}</div>
           <span class="badge">${p.stack.join(", ")}</span><span class="chev">▸</span>
           <div class="pdetail"><div><p>${p.details}</p></div></div></div>`,
         )
@@ -193,6 +193,16 @@ export function openSection(sec: Section, focusId?: string): void {
   else bus.emit("react", sec);
 }
 
+const LINK_LABELS: Record<string, string> = { github: "code", demo: "live demo" };
+
+/** A project's links (repo, demo, ...) as small new-tab text links. */
+function projectLinks(links: Record<string, string>): string {
+  const a = Object.entries(links).map(
+    ([k, url]) => `<a class="plink" href="${url}" target="_blank" rel="noopener">${LINK_LABELS[k] ?? k} ↗</a>`,
+  );
+  return a.length ? `<span class="plinks">${a.join("")}</span>` : "";
+}
+
 /** Accordion: only one project row is open at a time. */
 function expandProject(entry: HTMLElement, id: string): void {
   const el = entry.querySelector<HTMLElement>(`.proj[data-id="${id}"]`);
@@ -282,7 +292,8 @@ async function expandPost(entry: HTMLElement, slug: string): Promise<void> {
 function wire(sec: Section, entry: HTMLElement, focusId?: string): void {
   if (sec === "projects") {
     entry.querySelectorAll<HTMLElement>(".proj").forEach((el) => {
-      el.onclick = () => {
+      el.onclick = (e) => {
+        if ((e.target as HTMLElement).closest("a")) return; // a repo/demo link, not the row
         if (el.classList.contains("open")) el.classList.remove("open");
         else expandProject(entry, el.dataset.id!);
       };

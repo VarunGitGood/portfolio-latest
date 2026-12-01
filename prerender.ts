@@ -99,14 +99,18 @@ function hero(): string {
 }
 
 /** "Selected work", under the fold of the landing: the first three projects,
- *  each as its one-line blurb linking to the repo. */
+ *  each as its one-line blurb plus its code / demo links. */
 function work(): string {
+  const labels: Record<string, string> = { github: "code", demo: "live demo" };
   const items = c.projects.slice(0, 3).map((p) => {
-    const href = p.links.github ?? p.links.demo ?? Object.values(p.links)[0];
+    const links = Object.entries(p.links).map(
+      ([k, url]) => `<a class="plink" href="${esc(url)}" target="_blank" rel="noopener">${labels[k] ?? k} ↗</a>`,
+    );
     return (
-      `      <li><a href="${esc(href)}" rel="noopener">` +
-      `<span class="work-title">${esc(p.title)} <span aria-hidden="true">↗</span></span>` +
-      `<span class="work-line">${esc(p.blurb)}</span></a></li>`
+      `      <li><span class="work-title">${esc(p.title)}</span>` +
+      `<span class="work-line">${esc(p.blurb)}</span>` +
+      (links.length ? `<span class="plinks">${links.join("")}</span>` : "") +
+      `</li>`
     );
   });
   return (
