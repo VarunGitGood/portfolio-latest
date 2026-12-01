@@ -265,9 +265,22 @@ export function initChat(): void {
       submit();
     }
   });
+  // Type-to-ask: with nothing else focused, Enter or "/" lands in the prompt, and any
+  // printable key does too - focusing during keydown lets that keystroke type itself.
+  // Keys aimed at a field, link or button keep their own meaning.
   addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault();
+      input.focus();
+      return;
+    }
+    const t = e.target as HTMLElement;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || input.disabled) return;
+    if (t.closest("input, textarea, select, button, a, [contenteditable]")) return;
+    if (e.key === "Enter" || e.key === "/") {
+      e.preventDefault();
+      input.focus();
+    } else if (e.key.length === 1 && e.key !== " ") {
       input.focus();
     }
   });
