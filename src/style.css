@@ -43,9 +43,11 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-/* the landing scrolls (Selected work sits under the fold); the docked view is
+/* the landing: hero at the top, Selected work pinned to the bottom of the first
+   screen (it flows on when the screen is too short); the docked view is
    a fixed full-screen layout with its own scroller, so the page underneath holds still */
 html:has(.frame.docked) { overflow: hidden; }
+html.js body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
 body {
   background: var(--bg-0);
   color: var(--text);
@@ -264,7 +266,7 @@ h1 {
 .plink { font-size: 13px; line-height: 1.4; color: var(--muted); text-decoration: none; border-radius: 6px; padding: 2px 6px; white-space: nowrap; transition: color 0.35s ease-out; }
 
 /* ---- Selected work: a row under the landing's fold ---- */
-.work { position: relative; z-index: 6; padding: 0 var(--pad) 96px; }
+.work { position: relative; z-index: 6; margin-top: auto; padding: 0 var(--pad) clamp(32px, 7vh, 72px); }
 .work h2 { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; }
 .work-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1040px; margin-top: 20px; }
 .work-list li { padding-top: 16px; border-top: 1px solid #2a2d33; transition: border-color 0.35s ease-out; }
