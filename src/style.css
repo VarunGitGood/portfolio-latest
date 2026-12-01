@@ -108,7 +108,7 @@ h1 {
    prerendered from content.json (intro, about.proof[0]) - read in one glance. */
 .ident { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 100%; }
 .ident-intro { font-size: 18px; line-height: 1.55; color: var(--text); letter-spacing: -0.005em; }
-.ident-proof { font-size: 15px; line-height: 1.55; color: var(--muted); }
+.ident-role { font-size: 15px; line-height: 1.55; color: var(--muted); }
 
 /* ---- the stream: one scroll surface for sections + chat ---- */
 .stream {

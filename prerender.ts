@@ -93,8 +93,7 @@ function hero(): string {
     `        <span class="esc-hint">esc</span>\n` +
     `        <div class="ident" id="ident">\n` +
     `          <p class="ident-intro">${esc(c.intro)}</p>\n` +
-    // the first proof line is the landing's; reorder about.proof to change it
-    `          <p class="ident-proof">${esc(c.about.proof[0])}</p>\n` +
+    `          <p class="ident-role">${esc(c.role)}</p>\n` +
     `        </div>`
   );
 }

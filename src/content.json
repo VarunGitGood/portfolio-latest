@@ -1,10 +1,10 @@
 {
   "name": "Varun Singh",
   "siteUrl": "https://vrun.in",
-  "role": "",
+  "role": "Associate Software Developer at Oracle",
   "credentials": "Go / Python / TypeScript",
   "focus": "retrieval / agent orchestration / Go services",
-  "intro": "Backend and systems engineer building AI infrastructure, retrieval systems, agent workflows and the services underneath them.",
+  "intro": "I love building things and I can never sit still without learning something new. Right now that is AI infrastructure, retrieval systems and agent workflows, the Go services underneath them, and going deeper on inference serving.",
   "suggestedQuestions": [
     {
       "label": "show me his strongest work",
