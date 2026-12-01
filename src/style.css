@@ -68,9 +68,10 @@ body {
 :root { --pad: clamp(20px, 7vw, 112px); }
 #stage { position: relative; z-index: 6; padding: 0 var(--pad); }
 /* column: 40% of the screen, never under the old 636px (60ch) column, capped at 820px */
+/* no min-height: Selected work follows the hero, so it is on the first screen of a laptop or monitor */
 .frame {
-  max-width: clamp(636px, 40vw, 820px); min-height: 100vh; min-height: 100svh;
-  display: flex; flex-direction: column; padding: clamp(96px, 24vh, 220px) 0 64px;
+  max-width: clamp(636px, 40vw, 820px);
+  display: flex; flex-direction: column; padding: clamp(80px, 20vh, 200px) 0 48px;
 }
 .frame.docked {
   position: fixed; inset: 0; max-width: none; min-height: 0;
