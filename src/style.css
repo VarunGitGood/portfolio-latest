@@ -248,8 +248,7 @@ h1 {
   background: none; border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap;
   transition: color 0.35s ease-out;
 }
-.navlink:hover, .contact-links a:hover, .plink:hover { color: var(--accent-light); }
-/* suggestions stay plain text on hover */
+.navlink:hover, .sq:hover, .contact-links a:hover, .plink:hover { color: var(--accent-light); }
 /* project links: same treatment, sized down; the row pulls back by the 6px padding so the text aligns */
 .plinks { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0 0 -6px; }
 .plink { font-size: 13px; line-height: 1.4; color: var(--muted); text-decoration: none; border-radius: 6px; padding: 2px 6px; white-space: nowrap; transition: color 0.35s ease-out; }
@@ -440,7 +439,7 @@ html.no-js #static a { color: var(--accent-light); }
 @media (hover: none) {
   * { -webkit-tap-highlight-color: transparent; }
   /* a tapped link would stay highlighted */
-  .navlink:hover, .plink:hover { color: var(--muted); }
+  .navlink:hover, .sq:hover, .plink:hover { color: var(--muted); }
   .contact-links a:hover { color: var(--text); }
   .navlink.active:hover { color: var(--accent-light); }
   .proj:hover .pt b { color: inherit; }
